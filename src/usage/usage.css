@@ -311,6 +311,23 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
   border-top: 1px solid var(--line);
 }
 .u-bars h2 { font: inherit; }
+/* Download PNG, one per chart, at the end of its header row. */
+.u-png {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px/1 var(--head);
+  cursor: pointer;
+}
+.u-png:hover { border-color: var(--muted); }
+.u-png[aria-disabled='true'] { color: var(--muted); cursor: progress; }
 .u-bars .u-key { margin: 0; }
 .u-bar-group rect, .u-bar-group .u-bar-val { transition: opacity 120ms ease-out; }
 .u-bar-group.is-dim { opacity: .45; }

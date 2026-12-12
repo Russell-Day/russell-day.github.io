@@ -1,0 +1,171 @@
+// "Download PNG": a 1600×900 card (title, subtitle, one chart, footer with the page's address)
+// in the page's current theme, drawn without any library: the chart's SVG is cloned with its
+// computed styles written inline, the page's fonts are embedded as data URLs, and the whole card
+// is drawn to a canvas.
+
+export const CARD = { width: 1600, height: 900, pad: 64 } as const;
+/** Where the chart goes inside the card. */
+export const PLOT = { x: CARD.pad, y: 172, width: CARD.width - 2 * CARD.pad, height: 612 } as const;
+export const FOOTNOTE = 'A task = an average Artificial Analysis Intelligence Index question · Data: Artificial Analysis';
+export const ADDRESS = 'russellday.dev/usage';
+
+export type ChartKind = 'bars' | 'dots';
+
+/** "russellday-usage-200-weekly-bars.png" */
+export function fileName(tier: number, window: string, kind: ChartKind) {
+  return `russellday-usage-${tier}-${window}-${kind}.png`;
+}
+
+/** Largest scale that fits a w×h chart into the plot area, and where it then sits (centred across, top-aligned). */
+export function fitChart(w: number, h: number, box: { x: number; y: number; width: number; height: number } = PLOT) {
+  const scale = Math.min(box.width / w, box.height / h);
+  return { scale, x: box.x + (box.width - w * scale) / 2, y: box.y };
+}
+
+/**
+ * The latin-subset @font-face rules from a Google Fonts stylesheet, with their font URLs.
+ * Other subsets (cyrillic, vietnamese, ...) are left out: the card's text is English.
+ */
+export function latinFaces(css: string): { rule: string; url: string }[] {
+  const out: { rule: string; url: string }[] = [];
+  for (const m of css.matchAll(/\/\*\s*latin\s*\*\/\s*(@font-face\s*\{[^}]*\})/g)) {
+    const url = /url\(([^)]+)\)/.exec(m[1])?.[1]?.replace(/^['"]|['"]$/g, '');
+    if (url) out.push({ rule: m[1], url });
+  }
+  return out;
+}
+
+const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// Computed properties that decide how an SVG element looks once it leaves the page's CSS.
+const STYLE_PROPS = [
+  'fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linejoin',
+  'stroke-linecap', 'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
+  'paint-order', 'visibility', 'display', 'font-variant-numeric',
+];
+
+/** A copy of `svg` that looks the same on its own: every element carries its computed style inline. */
+export function inlineStyles(svg: SVGSVGElement): SVGSVGElement {
+  const copy = svg.cloneNode(true) as SVGSVGElement;
+  const from = [svg, ...svg.querySelectorAll('*')];
+  const to = [copy, ...copy.querySelectorAll('*')];
+  from.forEach((el, i) => {
+    const cs = getComputedStyle(el);
+    const style = STYLE_PROPS.map((p) => `${p}:${cs.getPropertyValue(p)}`).join(';');
+    const target = to[i] as SVGElement;
+    target.setAttribute('style', style);
+    target.removeAttribute('class');
+    for (const a of ['role', 'aria-label', 'aria-hidden', 'aria-pressed', 'tabindex', 'data-bar', 'data-model']) target.removeAttribute(a);
+  });
+  return copy;
+}
+
+const toDataUrl = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+
+let fontCss: Promise<string> | null = null;
+/** The page's Google Fonts (latin) as @font-face rules with data URLs; empty if they can't be fetched. */
+function embeddedFonts(): Promise<string> {
+  fontCss ??= (async () => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"][href*="fonts.googleapis.com"]');
+    if (!link) return '';
+    try {
+      const css = await (await fetch(link.href)).text();
+      const faces = latinFaces(css);
+      const urls = [...new Set(faces.map((f) => f.url))];
+      const data = new Map(await Promise.all(urls.map(async (u) => [u, await toDataUrl(await (await fetch(u)).blob())] as const)));
+      return faces.map((f) => f.rule.replace(/url\([^)]+\)/, `url(${data.get(f.url)})`)).join('\n');
+    } catch {
+      fontCss = null; // try again next time; this card falls back to system fonts
+      return '';
+    }
+  })();
+  return fontCss;
+}
+
+/** Starts fetching the fonts before the click, so a phone's share sheet still counts as a response to it. */
+export function warmFonts() {
+  void embeddedFonts();
+}
+
+export interface CardText {
+  title: string;
+  subtitle: string;
+  /** A small axis label above the chart (the dots chart's y axis). */
+  yLabel?: string;
+}
+
+/** The card as SVG markup, with `chart` (already styled inline) scaled into the plot area. */
+export function cardSvg(chart: SVGSVGElement, text: CardText, colors: { bg: string; ink: string; muted: string; line: string }, fonts: string) {
+  const w = Number(chart.getAttribute('width'));
+  const h = Number(chart.getAttribute('height'));
+  const top = text.yLabel ? PLOT.y + 34 : PLOT.y;
+  const fit = fitChart(w, h, { ...PLOT, y: top, height: PLOT.height - (top - PLOT.y) });
+  chart.setAttribute('x', String(fit.x));
+  chart.setAttribute('y', String(fit.y));
+  chart.setAttribute('width', String(w * fit.scale));
+  chart.setAttribute('height', String(h * fit.scale));
+  chart.removeAttribute('style');
+  const head = "font-family:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif";
+  const body = "font-family:Literata, Georgia, serif";
+  const footY = CARD.height - 54;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.width}" height="${CARD.height}" viewBox="0 0 ${CARD.width} ${CARD.height}">
+<style>${fonts}</style>
+<rect width="100%" height="100%" fill="${colors.bg}"/>
+<text x="${CARD.pad}" y="${CARD.pad + 38}" fill="${colors.ink}" style="${head};font-size:46px;font-weight:600;letter-spacing:-0.02em">${escapeXml(text.title)}</text>
+<text x="${CARD.pad}" y="${CARD.pad + 84}" fill="${colors.muted}" style="${body};font-size:24px">${escapeXml(text.subtitle)}</text>
+${text.yLabel ? `<text x="${fit.x}" y="${PLOT.y + 14}" fill="${colors.muted}" style="${head};font-size:18px;font-weight:500">${escapeXml(text.yLabel)}</text>` : ''}
+${new XMLSerializer().serializeToString(chart)}
+<line x1="${CARD.pad}" x2="${CARD.width - CARD.pad}" y1="${footY - 38}" y2="${footY - 38}" stroke="${colors.line}" stroke-width="1"/>
+<text x="${CARD.pad}" y="${footY}" fill="${colors.muted}" style="${head};font-size:22px;font-weight:500">${escapeXml(FOOTNOTE)}</text>
+<text x="${CARD.width - CARD.pad}" y="${footY}" text-anchor="end" fill="${colors.ink}" style="${head};font-size:24px;font-weight:600">${ADDRESS}</text>
+</svg>`;
+}
+
+/** Draws the card for `svg` (a chart in the page, possibly offscreen) and returns it as a PNG. */
+export async function chartPng(svg: SVGSVGElement, text: CardText): Promise<Blob> {
+  const root = getComputedStyle(document.documentElement);
+  const color = (name: string) => root.getPropertyValue(name).trim();
+  const colors = { bg: color('--bg') || '#fff', ink: color('--ink') || '#111', muted: color('--muted') || '#555', line: color('--line') || '#ddd' };
+  const markup = cardSvg(inlineStyles(svg), text, colors, await embeddedFonts());
+  const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = CARD.width;
+    canvas.height = CARD.height;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(img, 0, 0);
+    return await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG encoding failed'))), 'image/png'));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Phones with a share sheet get it (save to Photos, post); everything else downloads the file. */
+export async function saveOrShare(blob: Blob, name: string, share: boolean) {
+  const file = new File([blob], name, { type: 'image/png' });
+  if (share && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return; // closed the sheet
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+}

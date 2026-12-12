@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, X, SlidersHorizontal, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { Check, X, SlidersHorizontal, ArrowCounterClockwise, DownloadSimple } from '@phosphor-icons/react';
 import { useMedia } from '../components/hooks';
 import { astra, data, source } from './common';
 import { UsageHeader } from './UsageHeader';
+import { chartPng, fileName, saveOrShare, warmFonts, type CardText, type ChartKind } from './png';
 import {
   EFFORT_LABEL, EFFORT_SHORT, barAxis, barFade, barOrder, effortsIn, fmtTasks, fitTicks, logTicks, nearest, overlapping, rangeText, plansAt, spreadLabels, view,
   xDomain, xScale, yDomain, yScale,
@@ -48,8 +51,10 @@ interface Hover {
   y: number;
 }
 
-function Chart({ series, sel, highlight, empty }: { series: Series[]; sel: Selection; highlight: string | null; empty?: string }) {
-  const [wrapRef, width] = useWidth<HTMLDivElement>(760);
+/** `fixedWidth` draws the chart at that width whatever its box (the PNG card's offscreen copy). */
+function Chart({ series, sel, highlight, empty, fixedWidth }: { series: Series[]; sel: Selection; highlight: string | null; empty?: string; fixedWidth?: number }) {
+  const [wrapRef, measured] = useWidth<HTMLDivElement>(760);
+  const width = fixedWidth ?? measured;
   const [picked, setHover] = useState<Hover | null>(null);
   const [pinned, setPinned] = useState(false);
   const [traced, setTraced] = useState<Series | null>(null);
@@ -223,8 +228,9 @@ function Tip({ matches, sel, below, pinned, close, flip, at }: {
  */
 const MIN_SLOT = 11; // px per bar: room for a rotated value label and a level initial
 
-function BarChart({ series, sel, highlight, rows }: { series: Series[]; sel: Selection; highlight: string | null; rows: boolean }) {
-  const [wrapRef, width] = useWidth<HTMLDivElement>(760);
+function BarChart({ series, sel, highlight, rows, fixedWidth }: { series: Series[]; sel: Selection; highlight: string | null; rows: boolean; fixedWidth?: number }) {
+  const [wrapRef, measured] = useWidth<HTMLDivElement>(760);
+  const width = fixedWidth ?? measured;
   const [picked, setHover] = useState<Hover | null>(null);
   const [cursor, setCursor] = useState(0); // the bar Tab returns to
   const [pinned, setPinned] = useState(false);
@@ -265,8 +271,8 @@ function BarChart({ series, sel, highlight, rows }: { series: Series[]; sel: Sel
   const slot = roomy >= MIN_SLOT ? roomy : W / (B + 0.6 * G);
   const isPicked = (s: Series, i: number) => !!picked && picked.s === s && picked.i === i;
 
-  // Columns thinner than a label (every level on a narrow screen) read better as rows.
-  if (rows || slot < MIN_SLOT) {
+  // Columns thinner than a label (every level on a narrow screen) read better as rows; the PNG always gets columns.
+  if (!fixedWidth && (rows || slot < MIN_SLOT)) {
     return (
       <div className="u-chart u-rows" ref={wrapRef}>
         {groups.map((s) => {
@@ -424,6 +430,53 @@ function BarChart({ series, sel, highlight, rows }: { series: Series[]; sel: Sel
   );
 }
 
+// The PNG card's chart is drawn offscreen at this width, then scaled into the 1600×900 card.
+const PNG_WIDTH = 1104;
+
+/** Renders `chart` offscreen at PNG_WIDTH, turns it into the card and saves or shares it. */
+async function downloadChart(chart: React.ReactElement, text: CardText, name: string, share: boolean) {
+  const host = document.createElement('div');
+  host.setAttribute('aria-hidden', 'true');
+  host.style.cssText = `position:fixed;left:-20000px;top:0;width:${PNG_WIDTH}px;pointer-events:none`;
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    flushSync(() => root.render(chart));
+    const svg = host.querySelector('svg');
+    if (!svg) throw new Error('No chart to draw');
+    await saveOrShare(await chartPng(svg, text), name, share);
+  } finally {
+    root.unmount();
+    host.remove();
+  }
+}
+
+function PngButton({ make }: { make: () => Promise<void> }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  // aria-disabled, not disabled, so a keyboard user keeps focus on the button while it works.
+  const busy = useRef(false);
+  const run = async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setState('busy');
+    try {
+      await make();
+      setState('idle');
+    } catch {
+      setState('failed');
+    } finally {
+      busy.current = false;
+    }
+  };
+  return (
+    <button type="button" className="u-png" aria-disabled={state === 'busy'} onClick={run}
+      onPointerEnter={warmFonts} onFocus={warmFonts} onTouchStart={warmFonts}>
+      <DownloadSimple size={15} aria-hidden="true" />
+      {state === 'busy' ? 'Making PNG…' : state === 'failed' ? 'PNG failed, try again' : 'Download PNG'}
+    </button>
+  );
+}
+
 function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" className="u-chip" aria-pressed={on} onClick={onClick}>
@@ -485,6 +538,19 @@ export default function UsagePage() {
   const reset = () => { setEfforts(DEFAULT_EFFORTS); setOff(DEFAULT_OFF); };
   const filtered = off.length !== DEFAULT_OFF.length || DEFAULT_OFF.some((m) => !off.includes(m)) || efforts.length !== DEFAULT_EFFORTS.length ||
     DEFAULT_EFFORTS.some((e) => !efforts.includes(e));
+  const card = (kind: ChartKind): CardText => {
+    const shown = plansAt(data, tier).filter((p) => series.some((s) => s.plan.id === p.id)).map((p) => p.name);
+    return {
+      title: `How far each $${tier} AI plan goes`,
+      subtitle: `Estimated tasks per ${per(win)} on the ${win === 'weekly' ? 'weekly' : '5-hour'} limit · ${shown.join(', ')}`,
+      yLabel: kind === 'dots' ? 'Intelligence Index ↑' : undefined,
+    };
+  };
+  const savePng = (kind: ChartKind) => downloadChart(
+    kind === 'dots'
+      ? <Chart series={series} sel={sel} highlight={null} fixedWidth={PNG_WIDTH} />
+      : <BarChart series={series} sel={sel} highlight={null} rows={false} fixedWidth={PNG_WIDTH} />,
+    card(kind), fileName(tier, win === 'weekly' ? 'weekly' : '5-hour', kind), mobile);
   const noWindow = win === 'session' ? plansAt(data, tier).filter((p: Plan) => !p.windows.session).map((p: Plan) => p.name) : [];
 
   const flipEffort = (e: Effort) =>
@@ -600,6 +666,7 @@ export default function UsagePage() {
                   <span key={p.id} style={{ '--marker': `var(--${p.company})` } as React.CSSProperties}>{p.name}</span>
                 ))}
               </div>
+              {series.length > 0 && <PngButton make={() => savePng('dots')} />}
             </div>
             {noWindow.length > 0 && <p className="u-note">{noWindow.join(' and ')} {noWindow.length === 1 ? 'has' : 'have'} no 5-hour limit.</p>}
             <Chart series={series} sel={sel} highlight={highlight}
@@ -614,6 +681,7 @@ export default function UsagePage() {
                 <div className="u-chart-head">
                   <h2 id="bars-h" className="u-ylabel">Tasks per {per(win)} on the plan{mobile ? '' : ' ↑'}</h2>
                   <p className="u-key">One bar per thinking level, fading as thinking goes up</p>
+                  <PngButton make={() => savePng('bars')} />
                 </div>
                 <BarChart series={series} sel={sel} highlight={highlight} rows={mobile} />
               </section>
