@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="/assets/icon-BEVF7OL5.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <title>Methodology · How far each AI plan goes · Russell G. Day</title>
+        <meta name="description" content="How the AI plan usage estimates are made: meter readings to tasks per limit, price adjustments, plans estimated from other plans, and data sources." />
+        <link rel="canonical" href="https://russellday.dev/usage/methodology/" />
+
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content="Russell G. Day" />
+        <meta property="og:title" content="Methodology · How far each AI plan goes" />
+        <meta property="og:description" content="How the AI plan usage estimates are made: meter readings to tasks per limit, price adjustments, plans estimated from other plans, and data sources." />
+        <meta property="og:url" content="https://russellday.dev/usage/methodology/" />
+        <meta property="og:image" content="https://russellday.dev/og.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Russell G. Day — data science and medicine, University of Michigan" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Methodology · How far each AI plan goes" />
+        <meta name="twitter:description" content="How the AI plan usage estimates are made: meter readings to tasks per limit, price adjustments, plans estimated from other plans, and data sources." />
+        <meta name="twitter:image" content="https://russellday.dev/og.png" />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet" />
+
+        <script>
+            // Use dark on a first visit and respect an explicit theme choice.
+            (function () {
+                var stored = null;
+                try { stored = localStorage.getItem('theme'); } catch (e) {}
+                var dark = stored !== 'light';
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            })();
+        </script>
+        <style>
+            html { background: #000; color-scheme: dark; }
+            html[data-theme="light"] { background: #fff; color-scheme: light; }
+        </style>
+      <script type="module" crossorigin src="/assets/methodology-lg4fPl38.js"></script>
+      <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-B5Qt9EMX.js">
+      <link rel="modulepreload" crossorigin href="/assets/usage-3f3k9Rh3.js">
+      <link rel="stylesheet" crossorigin href="/assets/usage-CLNVuVEp.css">
+    </head>
+    <body>
+        <div id="root"><a class="skip" href="#main">Skip to content</a><header class="u-bar"><div class="u-bar-in"><a class="u-brand" href="/">Russell G. Day</a><span class="u-crumb">/ <a href="/usage/">AI plan usage</a> / Methodology</span><button type="button" class="theme" title="Switch to daylight mode" aria-label="Switch to daylight mode"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M116,36V20a12,12,0,0,1,24,0V36a12,12,0,0,1-24,0Zm80,92a68,68,0,1,1-68-68A68.07,68.07,0,0,1,196,128Zm-24,0a44,44,0,1,0-44,44A44.05,44.05,0,0,0,172,128ZM51.51,68.49a12,12,0,1,0,17-17l-12-12a12,12,0,0,0-17,17Zm0,119-12,12a12,12,0,0,0,17,17l12-12a12,12,0,1,0-17-17ZM196,72a12,12,0,0,0,8.49-3.51l12-12a12,12,0,0,0-17-17l-12,12A12,12,0,0,0,196,72Zm8.49,115.51a12,12,0,0,0-17,17l12,12a12,12,0,0,0,17-17ZM48,128a12,12,0,0,0-12-12H20a12,12,0,0,0,0,24H36A12,12,0,0,0,48,128Zm80,80a12,12,0,0,0-12,12v16a12,12,0,0,0,24,0V220A12,12,0,0,0,128,208Zm108-92H220a12,12,0,0,0,0,24h16a12,12,0,0,0,0-24Z"></path></svg></button></div></header><main class="u-main" id="main"><a class="u-back" href="/usage/">← How far each AI plan goes</a><article class="u-method" aria-labelledby="method-h"><h1 id="method-h">Methodology</h1><p>Each dot estimates how many average benchmark questions a plan covers if you spend the whole allowance on one model at one thinking level. Longer prompts, larger files and more chat history can reduce that count. Lines connect thinking levels in order and turn back when a higher level costs less. Persistent is the highest level tested for GPT-6.3 Astra. The bar chart shows the same estimates on a linear axis; when one model far outruns the rest, the axis fits the next model and the taller bars are cut with a slash, labeled with their full count.</p><h2>From meter readings to tasks</h2><p>Where usage readings are available, the calculation matches changes in the plan’s meter to the cost of the tokens used between readings. It includes cached tokens and reasoning output. A period counts once the meter rises by at least 10 percentage points without a reset.</p><p>Divide the adjusted token cost by the percentage points used to get the cost of one point. The estimate uses the median across periods, weighted by the size of each change. Multiply by 100 and divide by the adjusted cost of a benchmark question to get tasks per limit. The range uses the middle 50% of the weighted estimates. Activity missing from the token records can make the limit look smaller.</p><h2>When API prices differ from plan usage</h2><p>GPT-6.3 Astra and GPT-6.2 Astra have identical API token prices. To reflect <a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex">OpenAI’s Standard rate for Plus and Pro</a>, the calculation divides 6.3’s cost by <!-- -->3<!-- --> for both the meter readings and the benchmark. Token counts vary by model, so the task ratio can differ from <!-- -->3<!-- -->×.</p><p><a href="https://www.antigravity.google/blog/changes-to-antigravity-plans">Google</a> bases Antigravity usage on API cost. Where no model-specific rate is available, API cost serves as a proxy. A cross-check compares equal changes in the meter when one model accounts for at least 80% of API cost. The results vary by workload, so the chart uses published adjustments where available.</p><h2>Estimates based on other plans</h2><ul><li><strong>Claude Max</strong> uses <a href="https://support.claude.com/en/articles/11014257-about-claude-s-max-plan-usage">5× Claude Pro</a> for both limits.</li><li><strong>ChatGPT Plus</strong> uses <a href="https://x.com/thsottiaux/status/2119296267545419987">one tenth of ChatGPT Pro 100’s weekly limit</a>. For the 5-hour limit, multiply that weekly estimate by the cost of one percentage point on the Plus 5-hour meter divided by the cost of one point on its weekly meter. This assumes both meters capture the same share of usage. The range excludes that uncertainty.</li><li><strong>ChatGPT Pro 500</strong> uses <a href="https://x.com/thsottiaux/status/2119296267545419987">2.5× ChatGPT Pro 200’s weekly limit</a>. OpenAI’s Codex lead gives Pro 100, 200 and 500 as 10×, 20× and 50× Plus.</li><li><strong>Google AI Ultra</strong> uses <a href="https://www.antigravity.google/blog/changes-to-antigravity-plans">5× or 20× Google AI Pro</a> for both limits, depending on the tier.</li></ul><p>Claude Fable 5.2 has a separate weekly limit on Max and Ultra. Its weekly estimate uses the smaller of that limit and <a href="https://support.claude.com/en/articles/17506494-claude-fable-5-2">half the plan’s weekly allowance</a>. The Max estimate assumes half the Ultra Fable limit. The 5-hour estimate also respects the weekly cap.</p><p class="u-credit">Intelligence Index v<!-- -->5<!-- --> retrieved <!-- -->Dec 12<!-- -->, <!-- -->2026<!-- -->. Plan prices and terms checked<!-- --> <!-- -->Dec 12<!-- -->, <!-- -->2026<!-- -->.</p></article></main></div>
+    </body>
+</html>
