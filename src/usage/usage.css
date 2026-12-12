@@ -134,6 +134,9 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
 }
 
 .u-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font: 600 var(--fs-md)/1 var(--head);
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -763,7 +766,8 @@ body:has(.u-drawer[open]) { overflow: hidden; }
 @media (max-width: 840px) {
   html:has(.u-dashboard) { --header-height: 90px; scroll-padding-top: 94px; }
   .u-bar-in { flex-wrap: wrap; gap: 0 8px; min-height: 48px; }
-  .u-brand { font-size: 16px; }
+  .u-brand { gap: 7px; font-size: 16px; }
+  .u-brand img { width: 21px; height: 21px; }
   .u-switches {
     order: 1;
     width: 100%;
@@ -791,7 +795,15 @@ body:has(.u-drawer[open]) { overflow: hidden; }
   .u-method { font-size: 16px; }
   .u-crumb { font-size: 13px; }
 }
+@media (max-width: 460px) {
+  /* The methodology page already links back to the chart below the header. */
+  .u-crumb { display: none; }
+  .u-crumb + .theme { margin-left: auto; }
+}
 @media (max-width: 360px) {
+  .u-bar-in { column-gap: 3px; }
+  .u-brand { gap: 5px; font-size: 15px; }
+  .u-options { font-size: 13px; }
   .u-chips { gap: 8px; }
   .u-drawer { padding-inline: 14px; }
   .u-chip { font-size: 13px; }
