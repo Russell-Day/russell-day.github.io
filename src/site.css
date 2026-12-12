@@ -103,9 +103,12 @@ a {
   text-underline-offset: 0.2em;
 }
 
+/* Keep text 100% opaque on press so contrast never drops below AA; use a
+   subtle background tint for press feedback instead. */
 a:not(.btn):active,
 summary:active {
-  opacity: 0.64;
+  background-color: var(--hover);
+  border-radius: 6px;
 }
 
 :focus-visible {
@@ -760,8 +763,18 @@ main > section,
 /* ---------- sections ---------- */
 
 .section {
+  position: relative;
   padding: 24px 0 32px;
   border-top: 1px solid var(--line);
+}
+
+.anchor-alias {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
 
 .section-head {
@@ -1028,6 +1041,8 @@ h3.title {
 }
 
 .title .dest {
+  position: relative;
+  z-index: 1;
   display: block;
   padding-block: 10px;
   margin-block: -10px;
@@ -1096,7 +1111,6 @@ h3.title {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-block: -10px;
   text-decoration-line: underline;
   text-decoration-color: color-mix(in srgb, var(--accent) 42%, transparent);
   text-underline-offset: 4px;
@@ -1115,20 +1129,20 @@ h3.title {
 .project-links {
   display: flex;
   flex-wrap: wrap;
+  row-gap: 4px;
   column-gap: 18px;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .project-links .dest {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-block: -4px;
   font: 500 var(--fs-sm)/1.35 var(--head);
 }
 
 .more {
-  margin-top: -2px;
+  margin-top: 0;
 }
 
 .aside {
@@ -1216,12 +1230,12 @@ details[open] > summary .more-icon {
   display: flex;
   align-items: center;
   min-height: 44px;
-  margin: -10px 0 -6px;
+  margin: -10px 0 4px;
 }
 
 .pub.has-cite > .cite-toggle {
   grid-area: 1 / 2;
-  margin-block: -10px -6px;
+  margin-block: -10px 4px;
 }
 
 .pub.has-cite > .body,
@@ -1231,7 +1245,7 @@ details[open] > summary .more-icon {
 
 .cite-toggle {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   color: var(--muted);
 }
 

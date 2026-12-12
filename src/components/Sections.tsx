@@ -127,10 +127,14 @@ function useHistoryAndHash() {
       for (const type of TAKE_OVER) window.removeEventListener(type, stop, true);
     };
     const place = () => {
-      const el = document.getElementById(id);
-      if (!el || showProject(id, 'instant')) return;
-      el.scrollIntoView({ block: 'start', behavior: 'instant' });
-      holdLight(el.querySelector<HTMLElement>('[data-entry]'), true, el.id);
+      const raw = document.getElementById(id);
+      if (!raw) return;
+      const projectEl = raw.matches('.project') ? raw : raw.closest<HTMLElement>('.project');
+      if (projectEl && showProject(projectEl.id, 'instant')) return;
+      const sectionEl = raw.matches('section') ? raw : raw.closest<HTMLElement>('section');
+      const target = raw.classList.contains('anchor-alias') ? (sectionEl ?? raw) : raw;
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      holdLight(target.querySelector<HTMLElement>('[data-entry]'), true, sectionEl?.id ?? target.id);
     };
     const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
     const restored = nav?.type === 'reload' || nav?.type === 'back_forward';
@@ -177,7 +181,7 @@ function CopyButton({
       className="cite-copy"
       data-state={state}
       onClick={async () => {
-        const ok = await copy(text, message);
+        const ok = await copy(text, message, undefined, onFailed ? '' : undefined);
         if (!ok) onFailed?.(text);
       }}
     >
@@ -210,10 +214,12 @@ function Cite({
   id: string;
   onKeyDown: (e: KeyboardEvent) => void;
 }) {
-  const [fallback, setFallback] = useState<string | null>(null);
+  const [fallback, setFallback] = useState<{ text: string; seq: number } | null>(null);
   const fallbackRef = useRef<HTMLPreElement>(null);
   const text = plain(citation(item));
   const bib = bibtex(item, group);
+  const showFallback = (failedText: string) =>
+    setFallback((prev) => ({ text: failedText, seq: (prev?.seq ?? 0) + 1 }));
 
   useEffect(() => {
     if (fallback && fallbackRef.current) {
@@ -225,12 +231,12 @@ function Cite({
   return (
     <div className="cite" id={id} onKeyDown={onKeyDown}>
       <div className="cite-actions">
-        <CopyButton label="Copy citation" text={text} message="Citation copied" onFailed={setFallback} />
-        {bib && <CopyButton label="Copy BibTeX" text={bib} message="BibTeX copied" onFailed={setFallback} />}
+        <CopyButton label="Copy citation" text={text} message="Citation copied" onFailed={showFallback} />
+        {bib && <CopyButton label="Copy BibTeX" text={bib} message="BibTeX copied" onFailed={showFallback} />}
       </div>
       {fallback && (
         <pre className="cite-fallback" ref={fallbackRef}>
-          {fallback}
+          {fallback.text}
         </pre>
       )}
     </div>
@@ -327,10 +333,23 @@ export function Research() {
   );
 }
 
+/** Legacy project fragment IDs whose content merged into a current project card. */
+const PROJECT_ALIASES: Record<string, string[]> = {
+  'project-medical-supply-inventory-automation': [
+    'project-medical-supply-cataloging-from-photos',
+    'project-automated-item-pricing',
+  ],
+};
+
 function ProjectEntry({ project }: { project: Project }) {
   const links = project.detailLinks ?? [];
+  const id = projectId(project);
+  const aliases = PROJECT_ALIASES[id] ?? [];
   return (
-    <li className="entry project" data-entry id={projectId(project)} tabIndex={-1}>
+    <li className="entry project" data-entry id={id} tabIndex={-1}>
+      {aliases.map((alias) => (
+        <span key={alias} id={alias} className="anchor-alias" aria-hidden="true" />
+      ))}
       <p className="meta metric">
         <span className="metric-value">{project.metric}</span>
         <span className="metric-label">{project.metricLabel}</span>
@@ -380,6 +399,7 @@ export function Work() {
   useHistoryAndHash();
   return (
     <section id="projects" className="section" aria-labelledby="projects-title">
+      <span id="work" className="anchor-alias" aria-hidden="true" />
       <div className="section-head">
         <h2 id="projects-title">Projects</h2>
       </div>
@@ -424,7 +444,7 @@ export function Experience() {
           ))}
         </ul>
       </div>
-      <div className="group">
+      <div className="group" id="honours">
         <h3 className="group-title">Honors, University of Michigan</h3>
         <ul className="plain">
           {honours.map((item) => (

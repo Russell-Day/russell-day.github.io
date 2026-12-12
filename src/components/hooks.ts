@@ -321,10 +321,17 @@ export function useReading(ids: string[]) {
 
     // A nav jump lands the light on the section's first entry and preserves
     // the explicitly chosen section even when near the bottom of the page.
+    // Ignore modified/non-primary clicks that open in a new tab or window.
     const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('.nav a[href^="#"]') : null;
       const section = a && document.getElementById(a.hash.slice(1));
       if (section) hold(section.querySelector<HTMLElement>('[data-entry]'), true, section.id);
+    };
+
+    const HASH_SECTION_ALIAS: Record<string, string> = {
+      work: 'projects',
+      honours: 'experience',
     };
 
     const syncHashSection = () => {
@@ -335,7 +342,8 @@ export function useReading(ids: string[]) {
       } catch {
         return;
       }
-      const section = sections.find((s) => s.id === hashId);
+      const mapped = HASH_SECTION_ALIAS[hashId] ?? hashId;
+      const section = sections.find((s) => s.id === mapped);
       if (!section) {
         // Navigated back to top (no hash): release any previously picked section.
         picked = null;
@@ -488,18 +496,24 @@ export function useCopy(ms = 1600) {
     const t = window.setTimeout(() => setState('idle'), state === 'failed' ? ms * 2 : ms);
     return () => window.clearTimeout(t);
   }, [state, ms]);
-  const copy = useCallback(async (text: string, message: string, source?: Element | null) => {
-    const ok = await writeClipboard(text);
-    setState('idle');
-    requestAnimationFrame(() => setState(ok ? 'copied' : 'failed'));
-    if (ok) {
-      pulseLamp();
-      announce(message);
-    } else {
-      if (source) window.getSelection()?.selectAllChildren(source);
-      announce(source ? 'Copy did not work. The text is selected, ready to copy.' : 'Copy did not work.');
-    }
-    return ok;
-  }, []);
+  const copy = useCallback(
+    async (text: string, message: string, source?: Element | null, failAnnouncement?: string) => {
+      const ok = await writeClipboard(text);
+      setState('idle');
+      requestAnimationFrame(() => setState(ok ? 'copied' : 'failed'));
+      if (ok) {
+        pulseLamp();
+        announce(message);
+      } else {
+        if (source) window.getSelection()?.selectAllChildren(source);
+        const msg =
+          failAnnouncement ??
+          (source ? 'Copy did not work. The text is selected, ready to copy.' : 'Copy did not work.');
+        if (msg) announce(msg);
+      }
+      return ok;
+    },
+    [],
+  );
   return { state, copy };
 }
