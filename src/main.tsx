@@ -1,9 +1,12 @@
-import { createRoot, hydrateRoot } from "react-dom/client";
-import App from "./App";
-import "./site.css";
+import './site.css';
+import { enhanceCV } from './cv/interactive';
 
-// The build prerenders the page into #root (scripts/prerender.mjs), so the
-// client hydrates it; the dev server serves an empty #root and renders fresh.
-const container = document.getElementById("root")!;
-if (container.firstElementChild) hydrateRoot(container, <App />);
-else createRoot(container).render(<App />);
+// The production page is already HTML. Render the same template for Vite dev.
+async function start() {
+  if (import.meta.env.DEV) {
+    const { render } = await import('./entry-server');
+    document.getElementById('root')!.innerHTML = render();
+  }
+  enhanceCV();
+}
+void start();

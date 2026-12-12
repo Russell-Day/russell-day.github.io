@@ -1,301 +1,239 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Check, Copy, Moon, Sun, X } from '@phosphor-icons/react';
-import { profileImage } from './config';
-import { EMAIL, NAME, NAME_ZH, cv, github, linkedin, tidy } from './content';
-import { holdLight, useCopy, useMedia, usePassed, useReading, useTheme } from './hooks';
-import { pulseLamp } from './lamp';
-import { About, Experience, Research, Work } from './Sections';
-
-// Bearing light. 戴光 means "bearing light": the motif is used twice and no
-// more. 光 is amber in the name, and one thing is lit: the current-work block
-// at rest, then the entry being read (the one at the middle of the screen, or
-// the one you hover, focus or tap). Everything that moves is that light: the
-// lamp travelling between entries, the glow under the pointer, the evening
-// switch, and 光 itself when you touch the name.
-
-/** The Chinese name (戴光佑) with 光 ("light") picked out. */
-function ZhName({ className, lit = true }: { className?: string; lit?: boolean }) {
-  const [before, ...rest] = NAME_ZH.split('光');
-  return (
-    <span className={className} lang="zh-Hans">
-      {before}
-      {rest.length > 0 && (lit ? <span className="guang">光</span> : '光')}
-      {rest.join('光')}
-    </span>
-  );
-}
-
-/**
- * The upright 戴光佑 beside the portrait. Touching it (click, tap, Enter or
- * Space) kindles 光 and brightens the lamp once. Holding it down warms 光
- * first, and the longer the hold, the brighter it kindles. It adds no visible
- * text, so the heading still reads "Russell G. Day 戴光佑".
- */
-function Kindle() {
-  const ref = useRef<HTMLButtonElement>(null);
-  const timer = useRef(0);
-  const since = useRef(0); // when the current press began
-  const heat = useRef({ value: 0, at: 0 }); // how long the last press was held
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const press = () => {
-    since.current = performance.now();
-    ref.current?.classList.add('is-pressing');
-  };
-  const cancel = () => {
-    since.current = 0;
-    ref.current?.classList.remove('is-pressing');
-  };
-  const release = () => {
-    if (since.current) {
-      const now = performance.now();
-      heat.current = { value: Math.min(1, (now - since.current) / 1200), at: now };
-    }
-    cancel();
-  };
-  const kindle = () => {
-    const b = ref.current;
-    if (!b) return;
-    release();
-    const { value, at } = heat.current;
-    heat.current = { value: 0, at: 0 };
-    b.style.setProperty('--heat', performance.now() - at < 600 ? value.toFixed(2) : '0');
-    b.classList.remove('is-kindled');
-    void b.offsetWidth;
-    b.classList.add('is-kindled');
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => b.classList.remove('is-kindled'), 1400);
-    pulseLamp();
-  };
-  return (
-    <button
-      ref={ref}
-      type="button"
-      className="name-zh kindle"
-      aria-describedby="kindle-hint"
-      onPointerDown={(e) => e.isPrimary && e.button === 0 && press()}
-      onPointerUp={release}
-      // Dragged off while held (a touch that turns into a scroll cancels).
-      onPointerLeave={(e) => e.buttons !== 0 && cancel()}
-      onPointerCancel={cancel}
-      onKeyDown={(e) => e.key === ' ' && !e.repeat && press()}
-      onBlur={cancel}
-      onClick={kindle}
-    >
-      <ZhName className="kindle-text" />
-    </button>
-  );
-}
-
-function CopyEmail() {
-  const { state, copy } = useCopy();
-  return (
-    <button
-      type="button"
-      className="cite-copy email-copy"
-      aria-label={state === 'failed' ? 'Copy failed. Copy email address' : 'Copy email address'}
-      data-state={state}
-      onClick={(e) => {
-        // The address takes the light, so the copy's pulse lands on it.
-        const row = e.currentTarget.closest<HTMLElement>('.email-row');
-        holdLight(row);
-        void copy(EMAIL, 'Email address copied', row?.querySelector('.email'));
-      }}
-    >
-      <span className="swap" aria-hidden="true">
-        <Copy className="swap-a" size={16} weight="bold" />
-        <Check className="swap-b" size={16} weight="bold" />
-        <X className="swap-c" size={16} weight="bold" />
-      </span>
-      <span className="label-swap">
-        <span className={state === 'idle' ? 'is-on' : undefined}>Copy</span>
-        <span className={state === 'copied' ? 'is-on' : undefined}>Copied</span>
-        <span className={state === 'failed' ? 'is-on' : undefined}>Copy failed</span>
-      </span>
-    </button>
-  );
-}
-
-// The build prerenders this page on the server, where layout effects can't run.
-const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-
-const SECTIONS = ['research', 'projects', 'experience', 'about', 'contact'];
-
-// Nav items match the section headings 1-to-1.
-const NAV: { id: string; label: string }[] = [
-  { id: 'research', label: 'Research' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
-];
+import { siteConfig, profileImage } from './config';
+import { Roles, Publications, ProjectLink, RelatedTalks } from './Sections';
 
 export default function Site() {
-  const { evening, toggle } = useTheme();
-  const nameRef = useRef<HTMLHeadingElement>(null);
-  const pastName = usePassed(nameRef);
-  const current = useReading(SECTIONS);
-  // Desktop header shows the scrolled brand + CV from 1024px.
-  const wide = useMedia('(min-width: 1024px)');
-  const navRef = useRef<HTMLElement>(null);
-  const markRef = useRef<HTMLSpanElement>(null);
-
-  // One marker under the current nav item that slides from item to item.
-  useClientLayoutEffect(() => {
-    const nav = navRef.current;
-    const mark = markRef.current;
-    if (!nav || !mark) return;
-    let live = true;
-    const place = () => {
-      if (!live) return;
-      const label = nav.querySelector<HTMLElement>('a[aria-current] .nav-label');
-      if (!label || !label.offsetWidth) {
-        mark.classList.remove('is-on');
-        mark.style.transform = '';
-        return;
-      }
-      const fresh = !mark.classList.contains('is-on');
-      if (fresh) mark.classList.add('is-placing');
-      mark.style.transform = `translate3d(${label.offsetLeft}px, ${label.offsetTop + label.offsetHeight + 6}px, 0) scaleX(${label.offsetWidth})`;
-      if (fresh) {
-        void mark.offsetWidth;
-        mark.classList.remove('is-placing');
-      }
-      mark.classList.add('is-on');
-    };
-    place();
-    void document.fonts?.ready.then(place);
-    window.addEventListener('resize', place, { passive: true });
-    return () => {
-      live = false;
-      window.removeEventListener('resize', place);
-    };
-  }, [current, wide]);
-
   return (
     <>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
-
-      <header className="bar">
-        <div className="bar-in">
-          <a
-            className={`brand${pastName ? ' is-shown' : ''}`}
-            href="#top"
-            aria-label={`${NAME}, back to top`}
-            aria-hidden={!pastName || undefined}
-            tabIndex={pastName ? 0 : -1}
-          >
-            <span className="brand-en">{NAME}</span>
-            {wide && <ZhName className="brand-zh" />}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+        <symbol id="arrow" viewBox="0 0 16 16">
+          <path d="M2 14 14 2M3 2h11v11" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        </symbol>
+      </svg>
+      <header id="top">
+        <a className="mark" href="#top" aria-label="Russell G. Day home">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path id="ray" d="M16 0h4v36h-4z" />
+            <use href="#ray" transform="rotate(30 18 18)" />
+            <use href="#ray" transform="rotate(60 18 18)" />
+            <use href="#ray" transform="rotate(90 18 18)" />
+            <use href="#ray" transform="rotate(120 18 18)" />
+            <use href="#ray" transform="rotate(150 18 18)" />
+          </svg>
+          RGD
+        </a>
+        <nav>
+          <a href="#research">Research</a>
+          <a href="#experience">Experience</a>
+          <a href="#publications">Publications</a>
+          <a href={siteConfig.cv.href} className="cv">
+            CV{' '}
+            <svg className="arrow">
+              <use href="#arrow" />
+            </svg>
           </a>
-          <nav className="nav" aria-label="Sections" ref={navRef}>
-            {NAV.map((item) => {
-              const here = current === item.id;
-              return (
-                <a
-                  key={item.id}
-                  className={item.id === 'contact' ? 'nav-contact' : undefined}
-                  href={`#${item.id}`}
-                  aria-current={here ? 'location' : undefined}
-                >
-                  <span className="nav-label">{item.label}</span>
-                </a>
-              );
-            })}
-            <span className="nav-mark" ref={markRef} aria-hidden="true" />
-          </nav>
-          <div className="tools">
-            <a className="tool-cv" href={cv.href} target="_blank" rel="noreferrer">
-              {cv.label}
-            </a>
-            <button
-              type="button"
-              className="theme"
-              onClick={toggle}
-              aria-pressed={evening}
-              aria-label={evening ? 'Switch to daylight mode' : 'Switch to evening mode'}
-              title={evening ? 'Daylight mode' : 'Evening mode'}
+          <button type="button" id="appearance" aria-label="Dark mode" aria-pressed="false">
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="1.7"
             >
-              {evening ? (
-                <Sun size={16} weight="bold" aria-hidden="true" />
-              ) : (
-                <Moon size={16} weight="bold" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
+              <path className="luna" d="M20.8 14a9 9 0 0 1-10.7-10.7A9.13 9.13 0 1 0 20.8 14Z" />
+              <g className="sol">
+                <circle cx="12" cy="12" r="4.25" />
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.95 4.95l1.41 1.41m11.28 11.28 1.41 1.41M4.95 19.05l1.41-1.41M17.64 6.36l1.41-1.41" />
+              </g>
+            </svg>
+          </button>
+        </nav>
       </header>
-
-      <main id="main" tabIndex={-1}>
-        <div className="lamp" aria-hidden="true">
-          <div className="lamp-glow" />
-        </div>
-        <section id="top" className="hero" aria-labelledby="name">
-          <h1 id="name" className="name" ref={nameRef}>
-            <span className="name-en">{NAME.replace(/ (?=\S+$)/, '\u00a0')}</span> <Kindle />
-          </h1>
-          <span id="kindle-hint" hidden>
-            Lights 光, the character for light
-          </span>
-          <img
-            className="photo"
-            src={profileImage}
-            alt="Portrait of Russell G. Day"
-            width={1200}
-            height={1500}
-            decoding="async"
-            fetchPriority="high"
-          />
-          <p className="intro">
-            Premed data science student at the University of Michigan, pursuing an accelerated M.S. in Computational
-            Medicine and Bioinformatics. I work on clinical language models and medical imaging.
-          </p>
-          <div className="now" data-rest-light>
-            <p className="now-line">
-              {tidy('At Michigan Medicine’s CAD-AI Lab, I train a vision-language model to write chest X-ray reports.')}
+      <main id="main">
+        <div className="hero">
+          <div>
+            <div className="mono">University of Michigan &nbsp;/&nbsp; Ann Arbor, MI</div>
+            <h1 id="name">{siteConfig.name}</h1>
+            <p className="intro">
+              I study how AI can help radiologists interpret medical images and clinical records. At
+              Michigan Medicine’s <a href="https://cad-ai.med.umich.edu/">CAD-AI Lab</a>, I’m comparing how
+              different AI models write chest X-ray reports.
             </p>
+            <div className="links">
+              <a href="mailto:russday@umich.edu" className="email">
+                Email me{' '}
+                <svg className="arrow">
+                  <use href="#arrow" />
+                </svg>
+              </a>
+              <a href="https://linkedin.com/in/russell-day">
+                LinkedIn{' '}
+                <svg className="arrow">
+                  <use href="#arrow" />
+                </svg>
+              </a>
+            </div>
           </div>
-          <div className="actions">
-            <a className="btn" href={`mailto:${EMAIL}`}>
-              Email me
+          <figure className="lead">
+            <a href="#radiology" data-go="radiology" aria-label="Open the chest X-ray project">
+              <canvas
+                width="1500"
+                height="1260"
+                aria-label="Stippled illustration of lungs with branching airways"
+              ></canvas>
+              <noscript>
+                <img src={profileImage} alt={siteConfig.name} />
+              </noscript>
+              <figcaption>
+                <b>Fig. 01</b> / Pulmonary anatomy
+              </figcaption>
             </a>
-            <span className="action-links">
-              <a className="hero-cv" href={cv.href} target="_blank" rel="noreferrer">
-                {cv.label}
-              </a>
-              <a href={github.href} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a href={linkedin.href} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-            </span>
+          </figure>
+        </div>
+        <section id="research">
+          <div className="sectionhead">
+            <h2>Research</h2>
+            <small>Selected projects</small>
           </div>
+          <details data-cv="" id="radiology">
+            <summary>
+              <span>01 / Radiology</span>
+              <div>
+                <h3>Generating chest X-ray reports</h3>
+                <p>CAD-AI Lab · Michigan Medicine</p>
+              </div>
+            </summary>
+            <div>
+              I evaluate UniRG-CXR and MedGemma and design reinforcement learning rewards for chest X-ray
+              reports.
+            </div>
+          </details>
+          <details data-cv="" id="onco">
+            <summary>
+              <span>02 / Oncology</span>
+              <div>
+                <h3>Predicting five-year survival in bladder cancer</h3>
+                <p>CAD-AI Lab · Michigan Medicine</p>
+              </div>
+            </summary>
+            <div>
+              I compared LoRA with full fine-tuning to extract clinical information from patient records.
+              The 3B language model reached 96% accuracy. When we combined its extractions with imaging, the
+              survival model achieved the same AUC as it did with manually extracted data (0.89).{' '}
+              <ProjectLink index={0} />.
+            </div>
+          </details>
+          <details data-cv="" id="reviews">
+            <summary>
+              <span>03 / Orthopedics</span>
+              <div>
+                <h3>Screening articles for systematic reviews</h3>
+                <p>Henry Ford Health</p>
+              </div>
+            </summary>
+            <div>
+              We compared 10 language models with human reviewers on 3,293 articles for a systematic review
+              in hand surgery. <ProjectLink index={1} /> <RelatedTalks />
+            </div>
+          </details>
+          <details data-cv="" id="sleep">
+            <summary>
+              <span>04 / Neuroscience</span>
+              <div>
+                <h3>Sleep and memory consolidation</h3>
+                <p>Aton Lab · University of Michigan</p>
+              </div>
+            </summary>
+            <div>
+              From 2023 to 2024, I collected and analyzed data from mice to study the effect of sleep on
+              memory consolidation.
+            </div>
+          </details>
         </section>
-
-        <Research />
-        <Work />
-        <Experience />
-        <About />
-
-        <section id="contact" className="section contact" aria-labelledby="contact-title">
-          <div className="contact-row">
-            <h2 id="contact-title">Contact</h2>
-            <p className="email-row">
-              <a className="email" href={`mailto:${EMAIL}`}>
-                {EMAIL}
-              </a>
-              <CopyEmail />
-            </p>
+        <section id="experience">
+          <div className="sectionhead">
+            <h2>Experience</h2>
+            <div className="filters jobs" role="group" aria-label="Filter experience">
+              <button type="button" aria-pressed="true">
+                All
+              </button>
+              <button type="button" aria-pressed="false">
+                Engineering
+              </button>
+              <button type="button" aria-pressed="false">
+                Leadership
+              </button>
+            </div>
           </div>
+          <Roles />
+        </section>
+        <section id="publications">
+          <div className="sectionhead">
+            <h2>Publications &amp; talks</h2>
+            <div className="filters" role="group" aria-label="Filter publications">
+              <button type="button" aria-pressed="true">
+                All
+              </button>
+              <button type="button" aria-pressed="false">
+                Papers
+              </button>
+              <button type="button" aria-pressed="false">
+                Under review
+              </button>
+              <button type="button" aria-pressed="false">
+                Talks
+              </button>
+            </div>
+          </div>
+          <Publications />
+        </section>
+        <section id="about">
+          <div className="sectionhead">
+            <h2>Education</h2>
+            <small>University of Michigan</small>
+          </div>
+          <article>
+            <div className="year">2026 – 2028</div>
+            <div>
+              <h3>M.S. Computational Medicine and Bioinformatics</h3>
+              <p>Michigan Medicine · Accelerated Master’s Program</p>
+            </div>
+          </article>
+          <article>
+            <div className="year">2023 – 2027</div>
+            <div>
+              <h3>B.S. Data Science · Minor in Business</h3>
+              <p>College of LSA &amp; Ross School of Business · James B. Angell Scholar</p>
+            </div>
+          </article>
+        </section>
+        <section id="community">
+          <div className="sectionhead">
+            <h2>Around Ann Arbor</h2>
+            <small>Community</small>
+          </div>
+          <details data-cv="" id="kitchen">
+            <summary>
+              <span>Jun 2025 – Present</span>
+              <div>
+                <h3>Food Gatherers Community Kitchen</h3>
+                <p>Volunteer · Robert J. Delonis Center</p>
+              </div>
+            </summary>
+            <div>
+              I cook, serve hot meals and help clean up after service at the Robert J. Delonis Center in Ann
+              Arbor.
+            </div>
+          </details>
         </section>
       </main>
 
-      <footer className="footer">
-        <a href="#top">Back to top</a>
+      <footer id="contact">
+        <a href="mailto:russday@umich.edu">russday@umich.edu ↗</a>
+        <a href="#top">Back to top ↑</a>
       </footer>
-      <p id="announce" className="sr-only" aria-live="polite" />
     </>
   );
 }

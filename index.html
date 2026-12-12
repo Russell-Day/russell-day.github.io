@@ -1,50 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <link rel="icon" type="image/svg+xml" href="/src/images/icon.svg" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="color-scheme" content="light dark" />
-        <title>Russell G. Day</title>
-        <meta name="description" content="Russell G. Day studies data science and computational medicine at the University of Michigan and works on clinical language models and medical imaging." />
-        <link rel="canonical" href="https://russellday.dev/" />
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="image_src" href="/src/images/headshot.webp" />
+    <link rel="icon" type="image/svg+xml" href="/src/images/icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Russell G. Day — Clinical AI Research</title>
+    <meta
+      name="description"
+      content="Russell G. Day studies machine learning in radiology at the University of Michigan. Research, publications and engineering experience."
+    />
+    <link rel="canonical" href="https://russellday.dev/" />
 
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Russell G. Day" />
-        <meta property="og:title" content="Russell G. Day" />
-        <meta property="og:description" content="Russell G. Day studies data science and computational medicine at the University of Michigan and works on clinical language models and medical imaging." />
-        <meta property="og:url" content="https://russellday.dev/" />
-        <meta property="og:image" content="https://russellday.dev/og.png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Russell G. Day, data science and computational medicine, University of Michigan" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Russell G. Day" />
-        <meta name="twitter:description" content="Russell G. Day studies data science and computational medicine at the University of Michigan and works on clinical language models and medical imaging." />
-        <meta name="twitter:image" content="https://russellday.dev/og.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Russell G. Day" />
+    <meta property="og:title" content="Russell G. Day" />
+    <meta
+      property="og:description"
+      content="Russell G. Day studies machine learning in radiology at the University of Michigan. Research, publications and engineering experience."
+    />
+    <meta property="og:url" content="https://russellday.dev/" />
+    <meta property="og:image" content="https://russellday.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Russell G. Day’s clinical AI research at the University of Michigan, with a stippled drawing of lungs"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Russell G. Day" />
+    <meta
+      name="twitter:description"
+      content="Russell G. Day studies machine learning in radiology at the University of Michigan. Research, publications and engineering experience."
+    />
+    <meta name="twitter:image" content="https://russellday.dev/og.png" />
 
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&display=swap&text=%E6%88%B4%E5%85%89%E4%BD%91" rel="stylesheet" />
-
-        <script>
-            // Evening (dark) or daylight, before first paint: the stored choice,
-            // else the system preference. Site reads data-theme back.
-            (function () {
-                var stored = null;
-                try { stored = localStorage.getItem('theme'); } catch (e) {}
-                var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-            })();
-        </script>
-        <style>
-            html { background: #f3f5f0; color-scheme: light; }
-            html[data-theme="dark"] { background: #121815; color-scheme: dark; }
-        </style>
-    </head>
-    <body>
-        <div id="root"></div>
-        <script type="module" src="/src/main.tsx"></script>
-    </body>
+    <script>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('rgd-appearance') ?? localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark')
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <noscript>
+      <style>
+        .filters,
+        #appearance,
+        .lead canvas,
+        .lead figcaption {
+          display: none !important;
+        }
+        .lead img {
+          width: 100%;
+          height: auto;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

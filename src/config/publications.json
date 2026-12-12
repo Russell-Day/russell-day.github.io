@@ -8,7 +8,13 @@
         "title": "LoRA Fine-Tuning of a Small 3B LLM for Clinical Information Extraction and Five-Year Survival Prediction in Bladder Cancer",
         "venue": "SPIE Medical Imaging: Imaging Informatics, Proc. SPIE 13930, Vancouver, Canada (oral)",
         "href": "https://doi.org/10.1117/12.3087747",
-        "linkLabel": "doi:10.1117/12.3087747"
+        "linkLabel": "doi:10.1117/12.3087747",
+        "cv": {
+          "order": 1,
+          "category": "Papers",
+          "date": "2026",
+          "venue": "SPIE Medical Imaging · Imaging Informatics"
+        }
       },
       {
         "authors": "Yordanova, A., Hadjiiski, L., Day, R. G., Fiori, S., Caoili, E. M., Cohan, R. H., Chan, H. P., Worden, F., Hammer, G., Wilms, M., & Zhou, C.",
@@ -16,7 +22,13 @@
         "title": "Integrated System for Characterization of Malignant and Benign Adrenal Lesions and Differentiation of High- and Low-Risk Adrenal Cancer on CT Scans Using Radiomics-Based Decision Support",
         "venue": "SPIE Medical Imaging: Computer-Aided Diagnosis, Proc. SPIE 13926, Vancouver, Canada",
         "href": "https://doi.org/10.1117/12.3087435",
-        "linkLabel": "doi:10.1117/12.3087435"
+        "linkLabel": "doi:10.1117/12.3087435",
+        "cv": {
+          "order": 2,
+          "category": "Papers",
+          "date": "2026",
+          "venue": "SPIE Medical Imaging · Computer-Aided Diagnosis"
+        }
       }
     ]
   },
@@ -27,13 +39,25 @@
         "authors": "Day, R. G., Hadjiiski, L., Sun, D., Chan, H. P., Caoili, E. M., Cohan, R. H., Wilms, M., Bruno, G., Zhou, C., & Gulani, V.",
         "year": "In review",
         "title": "Parameter-Efficient Local Fine-Tuning of a Compact Language Model for Clinical Information Extraction and Prognostic Modeling in Bladder Cancer",
-        "venue": "American Journal of Roentgenology"
+        "venue": "American Journal of Roentgenology",
+        "cv": {
+          "order": 3,
+          "category": "Under review",
+          "date": "Under review",
+          "venue": "American Journal of Roentgenology"
+        }
       },
       {
         "authors": "Day, R. G., Dunaway, C. L., Chen, Z., Gudi, M., & Day, C. S.",
         "year": "In review",
         "title": "Leveraging Artificial Intelligence Models to Streamline Systematic Reviews in Orthopedic Surgery",
-        "venue": "JBJS Open Access"
+        "venue": "JBJS Open Access",
+        "cv": {
+          "order": 4,
+          "category": "Under review",
+          "date": "Under review",
+          "venue": "JBJS Open Access"
+        }
       }
     ]
   },
@@ -46,7 +70,13 @@
         "title": "Clinical and engagement efficacy of a virtual musculoskeletal integrated practice unit in health system employees: aggregate and comparative results from two employers",
         "venue": "Frontiers in Rehabilitation Sciences, 6, 1541508",
         "href": "https://doi.org/10.3389/fresc.2025.1541508",
-        "linkLabel": "doi:10.3389/fresc.2025.1541508"
+        "linkLabel": "doi:10.3389/fresc.2025.1541508",
+        "cv": {
+          "order": 7,
+          "category": "Papers",
+          "date": "2025",
+          "venue": "Frontiers in Rehabilitation Sciences"
+        }
       },
       {
         "authors": "Meadows, A. M., Skinner, M. M., Hazime, A. A., Day, R. G., Fore, J. A., & Day, C. S.",
@@ -54,7 +84,13 @@
         "title": "Racial, Ethnic, and Sex Diversity in Academic Medical Leadership",
         "venue": "JAMA Network Open, 6(9), e2335529",
         "href": "https://doi.org/10.1001/jamanetworkopen.2023.35529",
-        "linkLabel": "doi:10.1001/jamanetworkopen.2023.35529"
+        "linkLabel": "doi:10.1001/jamanetworkopen.2023.35529",
+        "cv": {
+          "order": 8,
+          "category": "Papers",
+          "date": "2023",
+          "venue": "JAMA Network Open"
+        }
       },
       {
         "authors": "Meadows, A. M., Skinner, M. M., Faraj, M. T., Hazime, A. A., Day, R. G., Fore, J. A., & Day, C. S.",
@@ -62,7 +98,13 @@
         "title": "Racial, Ethnic, and Gender Diversity in Academic Orthopaedic Surgery Leadership",
         "venue": "JBJS, 104(13), 1157–1165",
         "href": "https://doi.org/10.2106/JBJS.21.01236",
-        "linkLabel": "doi:10.2106/JBJS.21.01236"
+        "linkLabel": "doi:10.2106/JBJS.21.01236",
+        "cv": {
+          "order": 9,
+          "category": "Papers",
+          "date": "2022",
+          "venue": "JBJS"
+        }
       }
     ]
   },
@@ -74,14 +116,26 @@
         "year": "2027",
         "kind": "podium",
         "title": "LoRA Fine-Tuning of a Compact 3B LLM for Clinical Information Extraction from Complete Perioperative Records and Five-Year Survival Prediction in Bladder Cancer",
-        "venue": "SPIE Medical Imaging: Imaging Informatics, Vancouver, Canada, Feb 16 (accepted, oral)"
+        "venue": "SPIE Medical Imaging: Imaging Informatics, Vancouver, Canada, Feb 16 (accepted, oral)",
+        "cv": {
+          "order": 0,
+          "category": "Talks",
+          "date": "2027 · Accepted",
+          "venue": "SPIE Medical Imaging · Vancouver"
+        }
       },
       {
         "authors": "",
         "year": "2025",
         "kind": "talk",
         "title": "Large Language Models in Clinical Workflows",
-        "venue": "Invited speaker, Michigan Institute for Imaging Technology Translation (MIITT), Ann Arbor, MI"
+        "venue": "Invited speaker, Michigan Institute for Imaging Technology Translation (MIITT), Ann Arbor, MI",
+        "cv": {
+          "order": 5,
+          "category": "Talks",
+          "date": "2025 · Invited",
+          "venue": "Michigan Institute for Imaging Technology Translation · Ann Arbor"
+        }
       },
       {
         "authors": "",
@@ -98,6 +152,19 @@
         "venue": "AAHS Annual Conference, Waikoloa, HI",
         "href": "/docs/streamling_systematic_reviews_AAHS.pdf",
         "linkLabel": "Poster"
+      },
+      {
+        "title": "Performance Evaluation of a Fine Tuned Smaller Large Language Model (LLM) for Extracting Clinical Predictors of 5 Year Survival in Bladder Cancer Patients Post Cystectomy",
+        "year": "2025",
+        "authors": "",
+        "kind": "podium",
+        "venue": "RSNA Annual Conference, Chicago",
+        "cv": {
+          "order": 6,
+          "category": "Talks",
+          "date": "2025 · Podium",
+          "venue": "RSNA Annual Conference · Chicago"
+        }
       }
     ]
   }

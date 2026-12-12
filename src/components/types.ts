@@ -60,6 +60,7 @@ export type Project = {
 };
 
 export type Publication = {
+  cv?: { order: number; category: "Papers" | "Under review" | "Talks"; date: string; venue: string };
   authors: string;
   year: string;
   kind?: "podium" | "poster" | "talk" | "panel";

@@ -4,7 +4,7 @@
 //
 //   node scripts/prerender.mjs [outDir]     (default: dist)
 //
-// The client entry (src/main.tsx) hydrates what this writes.
+// The client entry (src/main.tsx) enhances this markup with the interactive figures.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
