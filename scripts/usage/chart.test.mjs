@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  nearest, overlapping, view, effortsIn, xDomain, yDomain, xScale, yScale, logTicks, fmtTasks, fmtDollars, fmtDay, spreadLabels, plansAt, fitTicks, rangeText,
-  barOrder, barFade, linTicks, barAxis, paretoFront, EFFORT_SHORT, EFFORT_ORDER,
+  nearest, overlapping, tipPosition, view, effortsIn, xDomain, yDomain, xScale, yScale, logTicks, taskTicks, fmtCost, fmtTasks, fmtDollars, fmtDay, spreadLabels, plansAt, fitTicks, rangeText,
+  barOrder, barFade, barAxis, paretoFront, EFFORT_SHORT, EFFORT_ORDER,
 } from '../../src/usage/chart.ts';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../src/usage/data.json', import.meta.url)));
@@ -36,10 +36,10 @@ test('view: switched-off models and filtered levels leave the chart but keep the
   for (const s of series) for (const p of s.points) assert.equal(p.effort, 'high');
 });
 
-test('xDomain holds every point of the tier and window, whatever is filtered', () => {
+test('xDomain holds every point of the tier and window, when all filters are on', () => {
   for (const tier of data.tiers) {
     for (const w of ['weekly', 'session']) {
-      const [d0, d1] = xDomain(data, tier, w);
+      const [d0, d1] = xDomain(view(data, all(w, tier)).series);
       assert.ok(d0 > 0 && d0 < d1);
       for (const p of plansAt(data, tier)) {
         for (const pts of Object.values(p.windows[w]?.points ?? {})) {
@@ -47,6 +47,30 @@ test('xDomain holds every point of the tier and window, whatever is filtered', (
         }
       }
     }
+  }
+});
+
+test('xDomain follows visible models and thinking levels on the $200 weekly chart', () => {
+  const sel = { ...all('weekly', 200), efforts: ['low', 'medium', 'high', 'xhigh'],
+    off: ['claude-sonnet-5-5', 'gpt-6-2-astra', 'gemini-4-carbon', 'gemini-4-argon'] };
+  const initial = xDomain(view(data, sel).series);
+  const filtered = { ...sel, off: [...sel.off, 'claude-fable-5-2'] };
+  const { series } = view(data, filtered);
+  const domain = xDomain(series);
+  assert.ok(domain[0] > initial[0]);
+  assert.ok(xDomain(view(data, { ...filtered, efforts: ['low'] }).series)[0] > domain[0]);
+  const x = xScale(domain, [0, 100]);
+  const positions = series.flatMap((s) => s.points.map((p) => x(p.tasks)));
+  assert.equal(Math.round(Math.min(...positions)), 4);
+  assert.equal(Math.round(Math.max(...positions)), 96);
+});
+
+test('xDomain centers a lone count and leaves readable ticks for narrow selections', () => {
+  assert.deepEqual(xDomain([]), [1, 10]);
+  for (const tasks of [0.8, 1, 18, 300, 128073]) {
+    const domain = xDomain([{ points: [{ tasks }, { tasks }] }]);
+    assert.equal(Math.round(xScale(domain, [0, 100])(tasks)), 50);
+    assert.ok(logTicks(domain).length >= 2);
   }
 });
 
@@ -73,6 +97,38 @@ test('logTicks: 1-3 per decade, 1-2-5 on short domains', () => {
   assert.deepEqual(logTicks([10, 300]), [10, 20, 50, 100, 200]);
 });
 
+test('a tight phone axis keeps useful minor labels even with no powers of ten in range', () => {
+  for (const domain of [[110, 990], [330, 2109]]) {
+    const x = xScale(domain, [25, 272]);
+    const ticks = fitTicks(logTicks(domain), x, 40);
+    assert.ok(ticks.length >= 2);
+    for (let i = 1; i < ticks.length; i++) assert.ok(x(ticks[i - 1]) - x(ticks[i]) >= 40);
+  }
+});
+
+test('a phone axis retains an outer tick when its label clears the nearest power of ten', () => {
+  const domain = [12.6, 100300];
+  const x = xScale(domain, [25, 342]);
+  assert.deepEqual(fitTicks(logTicks(domain), x, 39.1), [30, 100, 1000, 10000, 100000]);
+  assert.deepEqual(fitTicks(logTicks(domain), x, 35.65), [30, 100, 300, 1000, 3000, 10000, 30000, 100000]);
+});
+
+test('a wide plot adds a tick beyond the last Fable point without pushing the data left', () => {
+  const domain = [12.6, 100300];
+  const desktop = taskTicks(domain, xScale(domain, [44, 900]), 44);
+  assert.deepEqual(desktop.slice(0, 3), [15, 30, 100]);
+  assert.deepEqual(taskTicks(domain, xScale(domain, [25, 342]), 35.65), [30, 100, 300, 1000, 3000, 10000, 30000, 100000]);
+  const wide = [12.6, 78000];
+  assert.equal(taskTicks(wide, xScale(wide, [44, 900]), 44).at(-1), 70000);
+});
+
+test('API costs use cents or two significant digits for small fractions of a dollar', () => {
+  assert.equal(fmtCost(3.1), '$3.10');
+  assert.equal(fmtCost(0.1), '$0.10');
+  assert.equal(fmtCost(0.0713), '$0.071');
+  assert.equal(fmtCost(0.0056), '$0.0056');
+});
+
 test('formats', () => {
   assert.equal(fmtTasks(4.54), '4.5');
   assert.equal(fmtTasks(45.4), '45');
@@ -92,11 +148,10 @@ test('spreadLabels keeps order, a minimum gap and the bounds', () => {
 test('fitTicks keeps every tick label apart at phone and desktop widths', () => {
   for (const tier of [20, 100, 200]) {
     for (const win of ['weekly', 'session']) {
-      const xd = xDomain(data, tier, win);
-      if (!xd) continue;
+      const xd = xDomain(view(data, all(win, tier)).series);
       for (const [w, gap] of [[320, 11 * 3.4], [390, 11 * 3.4], [760, 12 * 3.4], [1440, 12 * 3.4]]) {
         const x = xScale(xd, [34, w - 112]);
-        const t = fitTicks(logTicks(xd), x, gap);
+        const t = taskTicks(xd, x, gap);
         assert.ok(t.length >= 1, `${tier} ${win} ${w}: no ticks`);
         for (let i = 1; i < t.length; i++) assert.ok(Math.abs(x(t[i]) - x(t[i - 1])) >= gap, `${tier} ${win} ${w}: ${t[i - 1]}/${t[i]}`);
       }
@@ -127,6 +182,15 @@ test('rangeText names where each range comes from, including the Fable gauge', (
     const src = data.plans.find((q) => q.name === w.basedOn);
     assert.ok(src?.windows[w.basedOnWindow], `${p.name} ${id}: ${w.basedOn} has no ${w.basedOnWindow} window`);
   }
+});
+
+test('detail cards clear points and guides, or move below a narrow chart', () => {
+  const low = { x: 790, y: 530 };
+  const high = { x: 790, y: 120 };
+  assert.deepEqual(tipPosition([high], high, 900, 600, 180), { left: 510, top: 420 });
+  assert.deepEqual(tipPosition([low, high], high, 900, 600, 180), { left: 510, top: 420 });
+  assert.deepEqual(tipPosition([low], low, 900, 600, 180), { left: 68, top: 14 });
+  assert.equal(tipPosition([high], high, 330, 300, 180), undefined);
 });
 
 test('the closest dot wins even when the hit areas overlap', () => {
@@ -166,33 +230,62 @@ test('barFade: solid at the lightest level shown, fading as thinking goes up', (
   for (let i = 1; i < fades.length; i++) assert.ok(fades[i] < fades[i - 1]);
   assert.equal(barFade(['high'], 'high'), 1, 'one level shown: solid');
   const every = EFFORT_ORDER.map((e) => barFade(EFFORT_ORDER, e));
-  assert.ok(every.every((f) => f >= 0.2 && f <= 1));
+  assert.ok(every.every((f, i) => f > 0 && (i === 0 || f < every[i - 1])));
   for (const e of EFFORT_ORDER) assert.ok(EFFORT_SHORT[e]);
 });
 
-test('linTicks: from 0 in round steps, last tick at or above the max', () => {
-  assert.deepEqual(linTicks(15848), [0, 5000, 10000, 15000, 20000]);
-  assert.deepEqual(linTicks(15000), [0, 5000, 10000, 15000]);
-  assert.deepEqual(linTicks(5517), [0, 2000, 4000, 6000]);
-  assert.deepEqual(linTicks(0), [0, 1]);
-  for (const max of [3, 7.4, 61, 128073, 999]) {
-    const t = linTicks(max);
-    assert.equal(t[0], 0);
-    assert.ok(t.at(-1) >= max && t.at(-2) < max, `${max}: ${t}`);
-    assert.ok(t.length >= 3 && t.length <= 8, `${max}: ${t.length} ticks`);
+test('model colors are distinct and the names and faintest bars stay legible in both themes', () => {
+  const css = fs.readFileSync(new URL('../../src/usage/usage.css', import.meta.url), 'utf8');
+  const faintest = Math.min(...EFFORT_ORDER.map(e => barFade(EFFORT_ORDER, e)));
+  const themes = [...css.matchAll(/:root(?:\[data-theme='dark'\])?\s*\{([^}]*--bg:[^}]*)\}/g)];
+  assert.equal(themes.length, 2);
+  for (const [, theme] of themes) {
+    const dark = theme.includes('--bg: #000;');
+    const colors = new Set();
+    for (const { id } of data.models) {
+      const hex = theme.match(new RegExp(`--${id}: #([0-9a-f]{6});`))?.[1];
+      assert.ok(hex, id);
+      assert.ok(!colors.has(hex), `${id} reuses #${hex}`);
+      colors.add(hex);
+      for (const [opacity, minimum] of [[1, 4.5], [faintest, 3]]) {
+        const [r, g, b] = hex.match(/../g).map(pair => {
+          const channel = opacity * parseInt(pair, 16) / 255 + (dark ? 0 : 1 - opacity);
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        const contrast = dark ? (luminance + 0.05) / 0.05 : 1.05 / (luminance + 0.05);
+        assert.ok(contrast >= minimum, `${id} #${hex} at ${opacity} opacity has contrast ${contrast}`);
+      }
+    }
   }
 });
 
-test('barAxis: one model far above the rest gets broken bars; otherwise the axis holds every bar', () => {
-  const sel = { tier: 200, window: 'weekly', efforts: ['low', 'medium', 'high', 'xhigh'], off: [] };
-  const withLuna = barAxis(view(data, sel).series);
-  assert.equal(withLuna.broken, true, 'Luna low (about 128k) dwarfs the rest');
-  assert.ok(withLuna.ticks.at(-1) < 50000);
-  const noLuna = barAxis(view(data, { ...sel, off: ['gpt-6-luna'] }).series);
-  assert.equal(noLuna.broken, false);
-  const most = Math.max(...view(data, { ...sel, off: ['gpt-6-luna'] }).series.flatMap((s) => s.points.map((p) => p.tasks)));
-  assert.ok(noLuna.ticks.at(-1) >= most);
-  assert.equal(barAxis([]).broken, false);
+test('barAxis keeps every visible task count on one scale, including Luna', () => {
+  for (const tier of data.tiers) {
+    for (const win of ['weekly', 'session']) {
+      const { series } = view(data, all(win, tier));
+      const { ticks, fraction } = barAxis(series);
+      assert.equal(ticks[0], 1);
+      for (const [i, tick] of ticks.entries()) assert.equal(tick, 10 ** i);
+      const heights = series.flatMap((s) => s.points.map((p) => fraction(p.tasks)));
+      if (!heights.length) continue;
+      assert.ok(Math.min(...heights) > 0);
+      assert.ok(Math.max(...heights) <= 1 && Math.max(...heights) > 0.75);
+      assert.ok(Math.abs(fraction(100) - 2 * fraction(10)) < 1e-10);
+    }
+  }
+});
+
+test('small counts remain distinguishable on phone bars even alongside a much larger model', () => {
+  const { ticks, fraction } = barAxis([{ points: [18, 29, 69, 85, 69979].map(tasks => ({ tasks })) }]);
+  assert.deepEqual(ticks, [1, 10, 100, 1000, 10000, 100000]);
+  const widths = [18, 29, 69, 85].map(tasks => Math.round(fraction(tasks) * 160));
+  assert.ok(widths[0] >= 40);
+  assert.equal(new Set(widths).size, 4);
+  assert.deepEqual(barAxis([]).ticks, [1, 10]);
+  const tiny = barAxis([{ points: [{ tasks: 0.8 }] }]);
+  assert.ok(tiny.fraction(0.8) > 0 && tiny.fraction(0.8) <= 1);
+  assert.equal(tiny.fraction(0), 0);
 });
 
 test('paretoFront keeps the points nothing beats on both tasks and score, most tasks first', () => {

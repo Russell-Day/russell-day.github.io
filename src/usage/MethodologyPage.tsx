@@ -17,8 +17,8 @@ export default function MethodologyPage() {
             allowance on one model at one thinking level. Longer prompts, larger files and more chat history
             can reduce that count. Lines connect thinking levels in order and turn back when a higher level costs less.
             Persistent is the highest level tested for GPT-6.3 Astra.
-            The bar chart shows the same estimates on a linear axis; when one model far outruns the rest,
-            the axis fits the next model and the taller bars are cut with a slash, labeled with their full count.
+            Both charts use a log scale for tasks. Equal steps mean equal ratios. For example, the distance
+            from 10 to 100 tasks is the same as from 100 to 1,000. Each bar shows its task count.
           </p>
           <h2>From meter readings to tasks</h2>
           <p>

@@ -1,7 +1,7 @@
 // Tests for the pure parts of the /usage "Download PNG" card (src/usage/png.ts; Node strips its types).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CARD, PLOT, fileName, fitChart, latinFaces, legendLayout } from '../../src/usage/png.ts';
+import { CARD, PLOT, fileName, fitChart, latinFaces, planLegend } from '../../src/usage/png.ts';
 
 test('fileName names the tier, limit and chart', () => {
   assert.equal(fileName(200, 'weekly', 'bars'), 'russellday-usage-200-weekly-bars.png');
@@ -69,11 +69,8 @@ test('latinFaces keeps only latin @font-face rules with their URLs', () => {
   assert.deepEqual(latinFaces('body { color: red }'), []);
 });
 
-test('legendLayout ends the row at the right edge, items in order with gaps', () => {
-  const xs = legendLayout(['ab', 'abcd'], 1000, (s) => s.length * 10);
-  assert.equal(xs.length, 2);
-  assert.ok(xs[0] < xs[1]);
-  // last item: dot (13) + gap (8) + label (40) ends at 1000
-  assert.equal(xs[1] + 13 + 8 + 40, 1000);
-  assert.deepEqual(legendLayout([], 500, () => 0), []);
+test('the PNG lists plan names in order with no provider color keys and escapes XML', () => {
+  assert.equal(planLegend(['Claude Max', 'A & B', '<Pro>']), 'Claude Max  ·  A &amp; B  ·  &lt;Pro&gt;');
+  assert.equal(planLegend(['Claude Max']), 'Claude Max');
+  assert.equal(planLegend([]), '');
 });

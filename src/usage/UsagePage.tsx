@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { Check, X, SlidersHorizontal, ArrowCounterClockwise, DownloadSimple } from '@phosphor-icons/react';
+import { GoogleLogo, OpenAiLogo, ChartLineUp, X, SlidersHorizontal, ArrowCounterClockwise, DownloadSimple } from '@phosphor-icons/react';
 import { useMedia } from '../components/hooks';
-import { astra, data, source } from './common';
+import { data } from './common';
 import { UsageHeader } from './UsageHeader';
 import { PLOT, chartPng, fileName, saveOrShare, warmFonts, type CardText, type ChartKind } from './png';
 import {
-  EFFORT_LABEL, EFFORT_SHORT, barAxis, barFade, barOrder, effortsIn, fmtTasks, fitTicks, logTicks, nearest, overlapping, paretoFront, rangeText, plansAt, spreadLabels, view,
-  xDomain, xScale, yDomain, yScale,
-  type Effort, type Plan, type Selection, type Series, type WindowId,
+  EFFORT_LABEL, EFFORT_SHORT, barAxis, barFade, barOrder, effortsIn, fmtTasks, fmtCost, taskTicks, nearest, overlapping, paretoFront, rangeText, plansAt, spreadLabels, view,
+  tipPosition, xDomain, xScale, yDomain, yScale,
+  type Effort, type Model, type Selection, type Series, type WindowId,
 } from './chart';
 
 const AA_URL = 'https://artificialanalysis.ai/';
@@ -19,14 +19,29 @@ const DEFAULT_TIER = 100;
 const DEFAULT_EFFORTS: Effort[] = ALL_EFFORTS.filter((e) => e !== 'none' && e !== 'max' && e !== 'persistent');
 const DEFAULT_OFF: string[] = ['claude-sonnet-5-5', 'gpt-6-2-astra', 'gemini-4-carbon', 'gemini-4-argon'];
 const Y_DOMAIN = yDomain(data);
-const costFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
-const taskCost = (s: Series, effort: Effort) =>
-  costFormat.format(s.model.efforts.find((e) => e.effort === effort)!.costPerTask);
+function taskCost(s: Series, effort: Effort) {
+  const cost = s.model.efforts.find(e => e.effort === effort)!.costPerTask;
+  const label = fmtCost(cost);
+  return cost < 0.1 ? <data value={cost} title={`$${cost}`}>{label}</data> : label;
+}
+
+// Keep the same shade for a model in the plot, model list, tooltips and bars.
+const modelColor = (model: Model) => `var(--${model.id}, var(--${model.company}))`;
+
+function ProviderMark({ company }: { company: string }) {
+  if (company === 'google') return <GoogleLogo size={16} weight="bold" aria-hidden="true" />;
+  if (company === 'openai') return <OpenAiLogo size={16} aria-hidden="true" />;
+  return (
+    <svg width="16" height="16" viewBox="-1.5 -1.5 19 19" fill="currentColor" aria-hidden="true">
+      <path fillRule="evenodd" d="M0 13.5 4.4 2.5H7l4.4 11H8.7l-.88-2.35H3.57l-.88 2.35zm4.4-4.6H7L5.7 5.42zM8.8 2.5h2.7L16 13.5h-2.7z" />
+    </svg>
+  );
+}
 
 const per = (w: WindowId) => (w === 'weekly' ? 'week' : '5 hours');
-/** "Claude Opus 5.5" -> "Opus 5.5", "GPT-6.3 Astra" -> "Astra 6.3", "Gemini 4 Neon" -> "Neon". */
+// Keep every model version, even when the provider is already shown by its mark.
 const shortName = (name: string) =>
-  name.replace(/^GPT-(6(?:\.\d)?) Astra$/, 'Astra $1').replace(/^(Claude|Gemini 4|GPT-6(?:\.\d)?) /, '');
+  name.replace(/^Claude /, '').replace(/^(?:GPT-|Gemini )([\d.]+) (.+)$/, '$2 $1');
 const barLabel = (s: Series, i: number, w: WindowId) =>
   `${s.model.name}, ${EFFORT_LABEL[s.points[i].effort]}: ${fmtTasks(s.points[i].tasks)} tasks per ${per(w)}`;
 
@@ -52,8 +67,8 @@ interface Hover {
 }
 
 /** `fixedWidth` draws the chart at that width whatever its box (the PNG card's offscreen copy). */
-function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto = false }: {
-  series: Series[]; sel: Selection; highlight: string | null; empty?: string; fixedWidth?: number; fixedHeight?: number; pareto?: boolean;
+function Chart({ series, sel, highlight, fixedWidth, fixedHeight, pareto = false }: {
+  series: Series[]; sel: Selection; highlight: string | null; fixedWidth?: number; fixedHeight?: number; pareto?: boolean;
 }) {
   const [wrapRef, measured] = useWidth<HTMLDivElement>(760);
   const width = fixedWidth ?? measured;
@@ -68,35 +83,41 @@ function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto 
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
   }, [pinned]);
-  const narrow = width < 680;
-  const H = fixedHeight ?? (narrow ? 370 : 520);
-  const M = { left: narrow ? 27 : 34, right: narrow ? 77 : 126, top: 14, bottom: narrow ? 70 : 52 };
-  // On a narrow chart the arrows get their own row above the axis title.
-  const arrowY = narrow ? H - 28 : H - 8;
-  const xd = xDomain(data, sel.tier, sel.window);
+  const narrow = width < 600;
+  const [viewport, setViewport] = useState(840);
+  useEffect(() => {
+    if (fixedHeight) return;
+    const resize = () => setViewport(window.innerHeight);
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [fixedHeight]);
+  const H = fixedHeight ?? (narrow ? Math.min(420, Math.max(306, width)) : Math.min(850, Math.max(440, viewport - 236)));
+  const M = { left: narrow ? 25 : 44, right: narrow ? 16 : 152, top: 14, bottom: 56 };
+  const xd = xDomain(series);
   const x = xScale(xd, [M.left, width - M.right]);
   const y = yScale(Y_DOMAIN, [H - M.bottom, M.top]);
-  const fs = narrow ? 11 : 13;
+  const fs = narrow ? 11.5 : 13;
   // Labels like "30k" are about 2.6 font sizes wide; keep a gap between neighbours.
-  const xt = fitTicks(logTicks(xd), x, fs * 3.4);
+  const xt = taskTicks(xd, x, fs * (narrow ? 3.1 : 3.4));
   const yt: number[] = [];
-  for (let v = Y_DOMAIN[0]; v <= Y_DOMAIN[1]; v += 10) yt.push(v);
+  for (let v = Y_DOMAIN[0]; v <= Y_DOMAIN[1]; v += 20) yt.push(v);
 
   // Each line is labelled where it ends (its highest thinking level shown).
   const ends = series.map((s) => {
     const last = s.points[s.points.length - 1];
     return { id: s.model.id, y: y(last.score), px: x(last.tasks) };
   });
-  const labelY = spreadLabels(ends, fs + (narrow ? 5 : 7), M.top + 4, H - M.bottom);
+  const labelY = spreadLabels(ends, fs + 7, M.top + 4, H - M.bottom);
   const plotRight = width - M.right;
-  // Leave the label column clear and keep 16px between the card and the selected dot.
-  const tipSpace = 264 + 16;
-  const tipBelow = narrow || plotRight < 68 + 2 * tipSpace;
 
   const dots = series.flatMap((s) => s.points.map((p, i) => ({ s, i, x: x(p.tasks), y: y(p.score) })));
   const hover = picked && dots.find((d) => d.s === picked.s && d.i === picked.i);
-  const radius = narrow ? 3.4 : 4;
+  const radius = narrow ? 3.8 : 4.6;
   const matches = hover ? overlapping(dots, hover, radius) : [];
+  const tipAt = hover && matches.length <= 2
+    ? tipPosition(dots, hover, plotRight, H - 80, matches.length > 1 ? 270 : 180)
+    : undefined;
   const trace = traced && series.includes(traced) ? traced : null;
   const point = hover?.s.points[hover.i];
   const active = (s: Series) => hover ? matches.some((d) => d.s === s) : trace ? trace === s : highlight === s.model.id;
@@ -111,7 +132,7 @@ function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto 
     const rect = event.currentTarget.getBoundingClientRect();
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
-    const label = px >= plotRight + 6 && series.find(s => Math.abs(labelY[s.model.id] - py) <= (narrow ? 8 : 10));
+    const label = !narrow && px >= plotRight + 6 && series.find(s => Math.abs(labelY[s.model.id] - py) <= 10);
     const hit = label ? null : nearest(dots, px, py, pin ? 18 : 14);
     const line = (event.target as Element).closest('[data-model]')?.getAttribute('data-model');
     setTraced(label || series.find(s => s.model.id === line) || null);
@@ -134,7 +155,7 @@ function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto 
         <g className="u-grid">
           {yt.map((v) => (
             <g key={`y${v}`}>
-              <line x1={M.left} x2={plotRight} y1={y(v)} y2={y(v)} />
+              <line className={v === 0 ? 'u-baseline' : undefined} x1={M.left} x2={plotRight} y1={y(v)} y2={y(v)} />
               <text x={M.left - 8} y={y(v)} dy="0.32em" textAnchor="end" fontSize={fs}>
                 {v}
               </text>
@@ -143,24 +164,20 @@ function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto 
           {xt.map((v) => (
             <g key={`x${v}`}>
               <line className="u-vgrid" x1={x(v)} x2={x(v)} y1={H - M.bottom} y2={H - M.bottom + 4} />
-              <text x={x(v)} y={H - M.bottom + 18} textAnchor="middle" fontSize={fs}>
+              <text x={x(v)} y={H - M.bottom + 18} fontSize={fs}
+                dx={x(v) - M.left < fs * 1.4 ? -3 : 0}
+                textAnchor={x(v) - M.left < fs * 1.4 ? 'start' : plotRight - x(v) < fs * 1.4 ? 'end' : 'middle'}>
                 {fmtTasks(v)}
               </text>
             </g>
           ))}
         </g>
-        <text className="u-axis-title" x={M.left} y={arrowY} fontSize={fs}>
-          ← more
-        </text>
-        <text className="u-axis-title" x={(M.left + plotRight) / 2} y={H - 8} textAnchor="middle" fontSize={fs}>
-          Tasks per {per(sel.window)} on the plan
-        </text>
-        <text className="u-axis-title" x={plotRight} y={arrowY} textAnchor="end" fontSize={fs}>
-          fewer →
+        <text className="u-axis-title" x={narrow ? width / 2 : (M.left + plotRight) / 2} y={H - 11} textAnchor="middle" fontSize={fs}>
+          ← More tasks per {per(sel.window)} (log scale)
         </text>
 
         {series.map((s) => {
-          const col = `var(--${s.model.company})`;
+          const col = modelColor(s.model);
           const end = ends.find((e) => e.id === s.model.id)!;
           const ly = labelY[s.model.id];
           const path = s.points.map((p) => `${x(p.tasks)},${y(p.score)}`).join(' ');
@@ -170,10 +187,17 @@ function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto 
             <g key={s.model.id} data-model={s.model.id} className={`u-series${dim ? ' is-dim' : ''}${fade}`} style={{ color: col }}>
               <polyline fill="none" stroke="var(--bg)" strokeWidth={4.2} strokeLinejoin="round" points={path} />
               <polyline fill="none" stroke="currentColor" strokeWidth={active(s) ? 2.7 : 1.95} strokeLinejoin="round" strokeLinecap="round" points={path} />
-              <polyline className="u-leader" fill="none" stroke="currentColor" points={`${end.px + 6},${end.y} ${plotRight + 4},${ly} ${plotRight + 8},${ly}`} />
-              <text x={plotRight + 11} y={ly} dy="0.32em" fontSize={fs} fill="currentColor" className={active(s) ? 'u-label is-active' : 'u-label'}>
-                {narrow ? shortName(s.model.name) : s.model.name.replace(/^(Claude|Gemini 4) /, '')}
-              </text>
+              {!narrow && (
+                <>
+                  <polyline className="u-leader" fill="none" stroke="currentColor" points={`${end.px + 6},${end.y} ${plotRight + 4},${ly} ${plotRight + 8},${ly}`} />
+                  <g className="u-mark" transform={`translate(${plotRight + 15},${ly - 8})`} color="var(--ink)">
+                    <ProviderMark company={s.model.company} />
+                  </g>
+                  <text x={plotRight + 38} y={ly} dy="0.32em" fontSize={14} fill="currentColor" className={active(s) ? 'u-label is-active' : 'u-label'}>
+                    {shortName(s.model.name)}
+                  </text>
+                </>
+              )}
               {s.points.map((p, i) => (
                 <g key={p.effort}>
                   <circle cx={x(p.tasks)} cy={y(p.score)} className="u-hit" r={matches.some((d) => d.s === s && d.i === i) ? 6 : radius} fill="currentColor" stroke="var(--bg)" strokeWidth={1.5} />
@@ -188,12 +212,12 @@ function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto 
             {front.map((f) => {
               const s = series.find((t) => t.model.id === f.seriesId)!;
               return <circle key={`${f.seriesId}-${f.effort}`} cx={x(f.tasks)} cy={y(f.score)} r={narrow ? 5 : 6}
-                fill={`var(--${s.model.company})`} stroke="var(--ink)" strokeWidth={1.8} />;
+                fill={modelColor(s.model)} stroke="var(--ink)" strokeWidth={1.8} />;
             })}
           </g>
         )}
         {hover && point && (
-          <g className="u-guides" style={{ color: `var(--${hover.s.model.company})` }} aria-hidden="true">
+          <g className="u-guides" style={{ color: modelColor(hover.s.model) }} aria-hidden="true">
             <path d={`M${M.left} ${hover.y}H${plotRight} M${hover.x} ${M.top}V${H - M.bottom}`} />
             <text x={M.left + 5} y={hover.y - 7} fontSize={fs}>{point.score}</text>
             <text x={hover.x + (hover.x > plotRight - 48 ? -6 : 6)} y={H - M.bottom - 7}
@@ -204,25 +228,37 @@ function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto 
           </g>
         )}
       </svg>
-      {hover && <Tip matches={matches} sel={sel} below={tipBelow} pinned={pinned} close={clear}
-        flip={hover.x > plotRight - tipSpace} />}
-      {!series.length && <p className="u-empty">{empty ?? 'No matching models. Try another thinking level or reset the filters.'}</p>}
+      {hover && <Tip matches={matches} sel={sel} below={!tipAt} pinned={pinned} close={clear}
+        at={tipAt} />}
+      {narrow && (
+        <div className="u-legend" role="group" aria-label="Highlight a model">
+          {series.map((s) => (
+            <button type="button" key={s.model.id} style={{ color: modelColor(s.model) }}
+              aria-pressed={trace === s && !hover}
+              className={active(s) ? 'is-active' : frontDim && !onFront.has(s.model.id) ? 'is-off-front' : ''}
+              onClick={() => { clear(); setTraced(trace === s && !hover ? null : s); }}>
+              <ProviderMark company={s.model.company} />
+              <span className="u-label">{shortName(s.model.name)}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-function Tip({ matches, sel, below, pinned, close, flip, at }: {
-  matches: Hover[]; sel: Selection; below: boolean; pinned: boolean; close: () => void; flip: boolean;
-  at?: React.CSSProperties; // the bar chart places the card itself
+function Tip({ matches, sel, below, pinned, close, at }: {
+  matches: Hover[]; sel: Selection; below: boolean; pinned: boolean; close: () => void;
+  at?: React.CSSProperties;
 }) {
   return (
-    <div className={`u-tip${matches.length > 1 ? ' is-group' : ''}${below ? ' is-below' : ''}${flip ? ' is-left' : ''}`} role="status" style={at}>
-      {pinned && <button type="button" className="u-close" aria-label="Close details" onClick={close}><X size={15} /></button>}
+    <div className={`u-tip${matches.length > 1 ? ' is-group' : ''}${below ? ' is-below' : ''}`} role="status" style={at}>
+      {pinned && <button type="button" className="u-close" aria-label="Close details" onClick={close}><X size={16} /></button>}
       {matches.map(({ s, i }) => {
         const point = s.points[i];
         return (
           <div key={s.model.id + i}>
-            <strong style={{ color: `var(--${s.model.company})` }}>{s.model.name} · {EFFORT_LABEL[point.effort]}</strong>
+            <strong style={{ color: modelColor(s.model) }}>{shortName(s.model.name)} · {EFFORT_LABEL[point.effort]}</strong>
             <span className="u-muted">{s.plan.name}</span>
             <dl>
               <dt>Tasks{matches.length > 1 ? '/' : ' per '}{per(sel.window)}</dt><dd>{fmtTasks(point.tasks)}</dd>
@@ -231,7 +267,7 @@ function Tip({ matches, sel, below, pinned, close, flip, at }: {
             </dl>
             {point.lo !== point.hi && (
               <span className="u-tip-range">
-                <span>{fmtTasks(point.lo)}–{fmtTasks(point.hi)}</span> · {rangeText(s.plan, sel.window, s.model)}
+                Estimated range {fmtTasks(point.lo)}–{fmtTasks(point.hi)}
               </span>
             )}
           </div>
@@ -242,10 +278,10 @@ function Tip({ matches, sel, below, pinned, close, flip, at }: {
 }
 
 /**
- * The same view as bars on a linear axis: a group per model, fewest tasks first, one bar per
+ * The same view as bars on a log scale: a group per model, fewest tasks first, one bar per
  * thinking level fading as thinking goes up. Phones get a row of horizontal bars per model.
  */
-const MIN_SLOT = 11; // px per bar: room for a rotated value label and a level initial
+const MIN_SLOT = 13; // px per bar: room for a rotated value label and a level initial
 
 function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
   series: Series[]; sel: Selection; highlight: string | null; rows: boolean; fixedWidth?: number; fixedHeight?: number;
@@ -276,8 +312,7 @@ function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
     return () => window.removeEventListener('keydown', escape);
   }, [pinned, closeTip]);
   const groups = barOrder(series);
-  const { ticks, broken } = barAxis(series);
-  const max = ticks[ticks.length - 1];
+  const { ticks, fraction } = barAxis(series);
   const fade = (e: Effort) => barFade(sel.efforts, e);
   const svgRef = useRef<SVGSVGElement>(null);
   if (!series.length) return <div ref={wrapRef} />;
@@ -285,54 +320,52 @@ function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
   const B = groups.reduce((n, s) => n + s.points.length, 0);
   const G = groups.length;
   const fs = width < 680 ? 11 : 13;
-  const M = { left: fs * 3.4, right: 4, top: 0, bottom: 0 };
+  const M = { left: fs * 3.8, right: 4, top: 0, bottom: 0 };
   const W = width - M.left - M.right;
-  // Bar slots at most 56px wide; what is left spreads the groups apart. Tight fits close the gaps first.
-  const roomy = Math.min(56, W / (B + 1.4 * G));
-  const slot = roomy >= MIN_SLOT ? roomy : W / (B + 0.6 * G);
+  // Tighten the space between groups before rotating the labels.
+  const slot = Math.min(56, W / (B + G * 0.4));
   const isPicked = (s: Series, i: number) => !!picked && picked.s === s && picked.i === i;
 
   // Columns thinner than a label (every level on a narrow screen) read better as rows; the PNG always gets columns.
   if (!fixedWidth && (rows || slot < MIN_SLOT)) {
     return (
       <div className="u-chart u-rows" ref={wrapRef}>
-        {groups.map((s) => {
-          const tasks = s.points.map((p) => p.tasks);
-          return (
-            <div key={s.model.id} className={`u-row-group${highlight && highlight !== s.model.id ? ' is-dim' : ''}`}
-              style={{ color: `var(--${s.model.company})` }}>
-              <div className="u-row-head">
-                <span className="u-row-name">{s.model.name}</span>
-                {tasks.length > 1 && <span className="u-row-span">{fmtTasks(Math.min(...tasks))} – {fmtTasks(Math.max(...tasks))}</span>}
-              </div>
-              <ul role="list">
-                {s.points.map((p, i) => (
-                  <li key={p.effort} className={p.tasks > max ? 'is-broken' : undefined}>
-                    <button type="button" className="u-row-btn" aria-expanded={isPicked(s, i)}
-                      onClick={() => { if (isPicked(s, i)) clear(); else { setHover({ s, i, x: 0, y: 0 }); setPinned(true); } }}>
-                      <span className="u-row-level" aria-hidden="true" title={EFFORT_LABEL[p.effort]}>{EFFORT_SHORT[p.effort]}</span>
-                      <span className="u-row-track" aria-hidden="true">
-                        <span className="u-row-bar" style={{ '--w': Math.min(p.tasks, max) / max, opacity: fade(p.effort) } as React.CSSProperties} />
-                        <span className="u-row-val">{fmtTasks(p.tasks)}</span>
-                      </span>
-                      <span className="u-sr">{barLabel(s, i, sel.window)}</span>
-                    </button>
-                    {isPicked(s, i) && <Tip matches={[picked!]} sel={sel} below pinned close={closeTip} flip={false} />}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-        {broken && <p className="u-note u-bars-cut">Bars cut by a slash run off the scale; their labels give the full count.</p>}
+        <div className="u-row-scale" aria-hidden="true">
+          <div>
+            {ticks.map(v => <span key={v} style={{ left: `${100 * fraction(v)}%` }}>{fmtTasks(v)}</span>)}
+          </div>
+        </div>
+        {groups.map((s) => (
+          <div key={s.model.id} className={`u-row-group${highlight && highlight !== s.model.id ? ' is-dim' : ''}`}
+            style={{ color: modelColor(s.model) }}>
+            <div className="u-row-head">{shortName(s.model.name)}</div>
+            <ul role="list">
+              {s.points.map((p, i) => (
+                <li key={p.effort}>
+                  <button type="button" className="u-row-btn" aria-expanded={isPicked(s, i)}
+                    onClick={() => { if (isPicked(s, i)) clear(); else { setHover({ s, i, x: 0, y: 0 }); setPinned(true); } }}>
+                    <span className="u-row-level" aria-hidden="true">{EFFORT_LABEL[p.effort]}</span>
+                    <span className="u-row-track" aria-hidden="true">
+                      <span className="u-row-bar" style={{ '--w': fraction(p.tasks), opacity: fade(p.effort) } as React.CSSProperties} />
+                      <span className="u-row-val">{fmtTasks(p.tasks)}</span>
+                    </span>
+                    <span className="u-sr">{barLabel(s, i, sel.window)}</span>
+                  </button>
+                  {isPicked(s, i) && <Tip matches={[picked!]} sel={sel} below pinned close={closeTip} />}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     );
   }
 
   const gap = (W - B * slot) / G;
   const bw = Math.max(1, slot - Math.max(1, Math.min(4, slot * 0.14)));
-  const vfs = Math.min(fs - 1, Math.max(9, slot * 0.85));
-  const upright = bw >= vfs * 2.5; // value labels fit across the bar
+  // Compact values need about two em plus a small gap at an 11px minimum.
+  const upright = slot >= 23;
+  const vfs = upright ? (slot >= 26 ? 12 : 11) : Math.min(12, slot * 0.7);
   M.top = upright ? vfs + 10 : vfs * 2.7 + 8;
   const nameFs = fs;
   const starts: number[] = [];
@@ -345,7 +378,7 @@ function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
   M.bottom = 18 + nameFs + 10 + (stagger ? nameFs + 4 : 0);
   const H = fixedHeight ?? M.top + (width < 680 ? 300 : 380) + M.bottom;
   const base = H - M.bottom;
-  const y = (v: number) => base - (Math.min(v, max) / max) * (base - M.top);
+  const y = (v: number) => base - fraction(v) * (base - M.top);
   const bars = groups.flatMap((s, g) => s.points.map((p, i) => ({ s, i, x: starts[g] + i * slot + (slot - bw) / 2, y: y(p.tasks) })));
   const hover = picked && bars.find((b) => b.s === picked.s && b.i === picked.i);
   const tipLeft = hover && (hover.x + bw + 12 + 264 <= width ? hover.x + bw + 12 : Math.max(0, hover.x - 12 - 264));
@@ -391,7 +424,7 @@ function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
         height={H}
         viewBox={`0 0 ${width} ${H}`}
         role="group"
-        aria-label={`Tasks per ${per(sel.window)} for ${G} ${G === 1 ? 'model' : 'models'} on the $${sel.tier} plans, fewest first. The table below lists every point.`}
+        aria-label={`Tasks per ${per(sel.window)} on a log scale for ${G} ${G === 1 ? 'model' : 'models'} on the $${sel.tier} plans, fewest first. The table below lists every point.`}
       >
         <g className="u-grid" aria-hidden="true">
           {ticks.map((v) => (
@@ -405,10 +438,9 @@ function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
         {groups.map((s, g) => {
           const dim = (hover ? hover.s !== s : highlight && highlight !== s.model.id);
           return (
-            <g key={s.model.id} className={`u-bar-group${dim ? ' is-dim' : ''}`} style={{ color: `var(--${s.model.company})` }}>
+            <g key={s.model.id} className={`u-bar-group${dim ? ' is-dim' : ''}`} style={{ color: modelColor(s.model) }}>
               {s.points.map((p, i) => {
                 const b = bars.find((d) => d.s === s && d.i === i)!;
-                const cut = p.tasks > max;
                 const cx = b.x + bw / 2;
                 const n = bars.indexOf(b);
                 return (
@@ -420,13 +452,12 @@ function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
                       else if (hover !== b) { setHover(b); setPinned(false); }
                     }}
                     onBlur={(e) => { if (!pinned && !svgRef.current?.contains(e.relatedTarget as Node)) clear(); }}>
-                    <rect x={b.x} y={cut ? M.top - 6 : b.y} width={bw} height={Math.max(cut ? base - M.top + 6 : base - b.y, 1)}
+                    <rect x={b.x} y={b.y} width={bw} height={Math.max(base - b.y, 1)}
                       rx={Math.min(3, bw / 4)} fill="currentColor" fillOpacity={fade(p.effort)} />
-                    {cut && <path className="u-bar-cut" d={`M${b.x - 2} ${M.top + 22}l${bw + 4} -7v6l${-bw - 4} 7z`} />}
                     <text className="u-bar-val" aria-hidden="true" fontSize={vfs}
                       {...(upright
-                        ? { x: cx, y: (cut ? M.top - 6 : b.y) - 5, textAnchor: 'middle' }
-                        : { x: cx, y: (cut ? M.top - 6 : b.y) - 4, textAnchor: 'start', dy: '0.32em', transform: `rotate(-90 ${cx} ${(cut ? M.top - 6 : b.y) - 4})` })}>
+                        ? { x: cx, y: b.y - 5, textAnchor: 'middle' }
+                        : { x: cx, y: b.y - 4, textAnchor: 'start', dy: '0.32em', transform: `rotate(-90 ${cx} ${b.y - 4})` })}>
                       {fmtTasks(p.tasks)}
                     </text>
                     <text className="u-bar-level" aria-hidden="true" x={cx} y={base + 14} textAnchor="middle" fontSize={Math.min(fs - 2, slot * 0.8)}>
@@ -435,6 +466,8 @@ function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
                   </g>
                 );
               })}
+              {stagger && <line x1={starts[g] + 1} x2={starts[g] + s.points.length * slot - 1}
+                y1={base + 18} y2={base + 18} stroke="currentColor" strokeOpacity={0.65} aria-hidden="true" />}
               <text className="u-bar-name" aria-hidden="true" x={centre(g)} textAnchor="middle" fontSize={nameFs}
                 y={base + 18 + nameFs + 2 + (stagger && g % 2 ? nameFs + 4 : 0)}>
                 {shortName(s.model.name)}
@@ -444,9 +477,8 @@ function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
         })}
         <line className="u-bar-base" x1={M.left} x2={width - M.right} y1={base} y2={base} aria-hidden="true" />
       </svg>
-      {hover && <Tip matches={[hover]} sel={sel} below={false} pinned={pinned} close={closeTip} flip={false}
-        at={{ top: M.top, left: tipLeft ?? 0, right: 'auto', bottom: 'auto' }} />}
-      {broken && <p className="u-note u-bars-cut">Bars cut by a slash run off the scale; their labels give the full count.</p>}
+      {hover && <Tip matches={[hover]} sel={sel} below={false} pinned={pinned} close={closeTip}
+        at={{ top: M.top, left: tipLeft ?? 0 }} />}
     </div>
   );
 }
@@ -473,7 +505,7 @@ async function downloadChart(chart: React.ReactElement, text: CardText, name: st
   }
 }
 
-function PngButton({ make }: { make: () => Promise<void> }) {
+function PngButton({ make, chart }: { make: () => Promise<void>; chart: string }) {
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
   // aria-disabled, not disabled, so a keyboard user keeps focus on the button while it works.
   const busy = useRef(false);
@@ -491,10 +523,11 @@ function PngButton({ make }: { make: () => Promise<void> }) {
     }
   };
   return (
-    <button type="button" className="u-png" aria-disabled={state === 'busy'} onClick={run}
+    <button type="button" className="u-png" title={`Download ${chart} as PNG`}
+      aria-label={state === 'idle' ? `Download ${chart} as PNG` : undefined} aria-disabled={state === 'busy'} onClick={run}
       onPointerEnter={warmFonts} onFocus={warmFonts} onTouchStart={warmFonts}>
-      <DownloadSimple size={15} aria-hidden="true" />
-      {state === 'busy' ? 'Making PNG…' : state === 'failed' ? 'PNG failed, try again' : 'Download PNG'}
+      <DownloadSimple size={16} aria-hidden="true" />
+      {state === 'busy' ? 'Making PNG…' : state === 'failed' ? 'PNG failed, try again' : <span>PNG</span>}
     </button>
   );
 }
@@ -508,6 +541,8 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
 }
 
 function PointsTable({ series, sel }: { series: Series[]; sel: Selection }) {
+  const compact = useMedia('(max-width: 760px)');
+  const tasks = `Tasks per ${per(sel.window)}`;
   return (
     <details className="u-points">
       <summary>Every point in this view</summary>
@@ -515,31 +550,43 @@ function PointsTable({ series, sel }: { series: Series[]; sel: Selection }) {
         <table className="u-table">
           <thead>
             <tr>
-              <th scope="col">Model</th>
+              {!compact && <th scope="col">Model</th>}
               <th scope="col">Thinking</th>
-              <th scope="col">Intelligence Index</th>
-              <th scope="col">API cost / task</th>
-              <th scope="col">Tasks per {per(sel.window)}</th>
-              <th scope="col">Plan</th>
+              <th scope="col" aria-label="Intelligence Index">{compact ? 'Index' : 'Intelligence Index'}</th>
+              <th scope="col" aria-label="API cost per task">{compact ? 'Cost/task' : 'API cost per task'}</th>
+              <th scope="col" aria-label={tasks}>{compact ? (sel.window === 'weekly' ? 'Tasks/wk' : 'Tasks/5h') : tasks}</th>
+              <th scope="col">Range</th>
+              {!compact && <th scope="col">Plan</th>}
             </tr>
           </thead>
-          <tbody>
-            {series.flatMap((s) =>
-              s.points.map((p) => (
-                <tr key={`${s.model.id}-${p.effort}`}>
-                  <th scope="row">{s.model.name}</th>
-                  <td data-label="Thinking">{EFFORT_LABEL[p.effort]}</td>
-                  <td data-label="Intelligence Index">{p.score}</td>
-                  <td data-label="API cost / task">{taskCost(s, p.effort)}</td>
-                  <td data-label={`Tasks per ${per(sel.window)}`}>
-                    {fmtTasks(p.tasks)}
-                    {p.lo !== p.hi && <span className="u-muted"> ({fmtTasks(p.lo)}–{fmtTasks(p.hi)})</span>}
-                  </td>
-                  <td data-label="Plan">{s.plan.name}</td>
+          {series.map(s => (
+            <tbody key={s.model.id}>
+              {compact && (
+                <tr>
+                  <th scope="rowgroup" colSpan={5} style={{ color: modelColor(s.model) }}>
+                    {shortName(s.model.name)}<span className="u-muted">{s.plan.name}</span>
+                  </th>
                 </tr>
-              )),
-            )}
-          </tbody>
+              )}
+              {s.points.map((p, i) => (
+                <tr key={p.effort}>
+                  {!compact && i === 0 && (
+                    <th scope="rowgroup" rowSpan={s.points.length} style={{ color: modelColor(s.model) }}>
+                      {shortName(s.model.name)}
+                    </th>
+                  )}
+                  <th scope="row">{EFFORT_LABEL[p.effort]}</th>
+                  <td>{p.score}</td>
+                  <td>{taskCost(s, p.effort)}</td>
+                  <td className="u-count">{fmtTasks(p.tasks)}</td>
+                  <td className="u-muted" title={rangeText(s.plan, sel.window, s.model)}>
+                    {p.lo !== p.hi ? `${fmtTasks(p.lo)}–${fmtTasks(p.hi)}` : '—'}
+                  </td>
+                  {!compact && <td>{s.plan.name}</td>}
+                </tr>
+              ))}
+            </tbody>
+          ))}
         </table>
       </div>
     </details>
@@ -557,22 +604,30 @@ export default function UsagePage() {
   const sel: Selection = { tier, window: win, efforts, off };
   const { series, rows } = useMemo(() => view(data, { tier, window: win, efforts, off }), [tier, win, efforts, off]);
   const [highlight, setHighlight] = useState<string | null>(null);
-  // Off until ticked, as on Slopalytics (Russell, 2026-12-12).
   const [pareto, setPareto] = useState(false);
-  const reset = () => { setEfforts(DEFAULT_EFFORTS); setOff(DEFAULT_OFF); setPareto(false); };
+  const reset = () => { setHighlight(null); setEfforts(DEFAULT_EFFORTS); setOff(DEFAULT_OFF); setPareto(false); };
   const filtered = pareto || off.length !== DEFAULT_OFF.length || DEFAULT_OFF.some((m) => !off.includes(m)) || efforts.length !== DEFAULT_EFFORTS.length ||
     DEFAULT_EFFORTS.some((e) => !efforts.includes(e));
+  const plans = plansAt(data, tier);
+  const available = plans.filter((p) => p.windows[win]);
+  const visiblePlans = available.filter((p) => series.some((s) => s.plan.id === p.id));
+  const missing = plans.filter((p) => !p.windows[win]).map((p) => p.name);
+  const limitNote = missing.length > 0 && (
+    <p className="u-note">{missing.join(' and ')} {missing.length === 1 ? 'has' : 'have'} no 5-hour limit.</p>
+  );
+  const effortKey = efforts.filter((e) => series.some((s) => s.points.some((p) => p.effort === e)))
+    .map((e) => `${EFFORT_SHORT[e]} = ${EFFORT_LABEL[e]}`).join(' · ');
   // The card looks like the chart on the page: axis label, the plans, the chart, one small source line.
   const card = (kind: ChartKind): CardText => ({
-    yLabel: kind === 'dots' ? 'Intelligence Index ↑' : `Tasks per ${per(win)} on the plan ↑`,
-    legend: plansAt(data, tier).filter((p) => p.windows[win]).map((p) => ({ label: p.name, color: `--${p.company}` })),
+    yLabel: kind === 'dots' ? 'Intelligence Index ↑' : `Tasks per ${per(win)} (log scale)`,
+    legend: [`$${tier}/mo`, ...visiblePlans.map((p) => p.name)],
+    effortKey: kind === 'bars' ? effortKey : undefined,
   });
   const savePng = (kind: ChartKind) => downloadChart(
     kind === 'dots'
       ? <Chart series={series} sel={sel} highlight={null} fixedWidth={PNG_WIDTH} fixedHeight={PNG_HEIGHT} pareto={pareto} />
       : <BarChart series={series} sel={sel} highlight={null} rows={false} fixedWidth={PNG_WIDTH} fixedHeight={PNG_HEIGHT} />,
     card(kind), fileName(tier, win === 'weekly' ? 'weekly' : '5-hour', kind), mobile);
-  const noWindow = win === 'session' ? plansAt(data, tier).filter((p: Plan) => !p.windows.session).map((p: Plan) => p.name) : [];
 
   const flipEffort = (e: Effort) =>
     setEfforts((cur) => (cur.includes(e) ? (cur.length > 1 ? cur.filter((x) => x !== e) : cur) : ALL_EFFORTS.filter((x) => x === e || cur.includes(x))));
@@ -581,62 +636,67 @@ export default function UsagePage() {
   const filters = (
     <aside className="u-side" aria-label="Chart options">
       <div className="u-side-in">
-      <button type="button" className="u-reset" onClick={reset} hidden={!filtered}>
-        <ArrowCounterClockwise aria-hidden="true" size={14} /> Reset filters
-      </button>
-      <fieldset>
-        <legend>Thinking</legend>
-        <div className="u-efforts">
-          {ALL_EFFORTS.map((e) => (
-            <button
-              key={e}
-              type="button"
-              title={EFFORT_LABEL[e]}
-              aria-pressed={efforts.includes(e)}
-              disabled={efforts.length === 1 && efforts[0] === e}
-              onClick={() => flipEffort(e)}
-            >
-              {e === 'persistent' ? 'persist' : e}
-            </button>
-          ))}
+        <div className="u-side-title">
+          <h2>Models <span>{series.length}</span></h2>
+          <button type="button" className="u-reset" title="Reset view" aria-label="Reset view" onClick={reset} disabled={!filtered}>
+            <ArrowCounterClockwise aria-hidden="true" size={16} />
+          </button>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>Models</legend>
-        {data.companies.map((c) => {
-          const plan = plansAt(data, tier).find((p) => p.company === c.id);
-          if (!plan?.windows[win]) return null;
-          return (
-            <div key={c.id} className="u-company">
-              <div className="u-company-name">{plan.name}</div>
-              <ul>
-                {rows
-                  .filter((r) => r.model.company === c.id)
-                  .map((r) => (
-                    <li key={r.model.id}>
-                      <button
-                        type="button"
-                        className={`u-model is-${r.state}`}
-                        aria-pressed={r.state === 'on'}
-                        disabled={r.state === 'absent'}
-                        onPointerEnter={(e) => { if (e.pointerType === 'mouse' && r.state === 'on') setHighlight(r.model.id); }}
-                        onPointerLeave={() => setHighlight(null)}
-                        onFocus={() => { if (r.state === 'on') setHighlight(r.model.id); }}
-                        onBlur={() => setHighlight(null)}
-                        onClick={() => { setHighlight(null); flipModel(r.model.id); }}
-                        style={{ color: `var(--${r.model.company})` }}
-                      >
-                        <span className="u-swatch" aria-hidden="true">{r.state === 'on' && <Check size={12} weight="bold" />}</span>
-                        <span className="u-model-name">{r.model.name}</span>
-                        {r.reason && <span className="u-reason">{r.reason}</span>}
-                      </button>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          );
-        })}
-      </fieldset>
+        <fieldset>
+          <legend>Thinking level</legend>
+          <div className="u-efforts">
+            {ALL_EFFORTS.map((e) => (
+              <button
+                key={e}
+                type="button"
+                title={EFFORT_LABEL[e]}
+                aria-label={EFFORT_LABEL[e]}
+                aria-pressed={efforts.includes(e)}
+                disabled={efforts.length === 1 && efforts[0] === e}
+                onClick={() => flipEffort(e)}
+              >
+                {e === 'xhigh' ? 'X-high' : EFFORT_LABEL[e]}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="u-sr">Models by plan</legend>
+          {data.companies.map((c) => {
+            const plan = available.find((p) => p.company === c.id);
+            if (!plan) return null;
+            return (
+              <div key={c.id} className="u-company">
+                <h3 className="u-company-name"><ProviderMark company={c.id} />{plan.name}</h3>
+                <ul>
+                  {rows
+                    .filter((r) => r.model.company === c.id)
+                    .map((r) => (
+                      <li key={r.model.id}>
+                        <button
+                          type="button"
+                          className={`u-model is-${r.state}`}
+                          aria-label={r.reason ? `${r.model.name}, ${r.reason}` : r.model.name}
+                          aria-pressed={r.state === 'on'}
+                          disabled={r.state === 'absent'}
+                          onPointerEnter={(e) => { if (e.pointerType === 'mouse' && r.state === 'on') setHighlight(r.model.id); }}
+                          onPointerLeave={() => setHighlight(null)}
+                          onFocus={() => { if (r.state === 'on') setHighlight(r.model.id); }}
+                          onBlur={() => setHighlight(null)}
+                          onClick={() => { setHighlight(null); flipModel(r.model.id); }}
+                          style={{ color: modelColor(r.model) }}
+                        >
+                          <span className="u-model-name">{shortName(r.model.name)}</span>
+                          {r.reason && <span className="u-reason">{r.reason}</span>}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            );
+          })}
+        </fieldset>
+        {limitNote}
       </div>
     </aside>
   );
@@ -644,95 +704,95 @@ export default function UsagePage() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <UsageHeader crumb="/ AI plan usage" />
-
-      <main className="u-main" id="main">
-        <div className="u-head">
-          <div>
-            <h1>How far each AI plan goes</h1>
-            <p className="u-lede">Each dot shows one model at one thinking level. A task is an average question on the Artificial Analysis Intelligence Index.</p>
-          </div>
-          <div className="u-switches">
-            <fieldset>
-              <legend>Monthly plan</legend>
-              <div className="u-chips">
-                {data.tiers.map((t) => (
-                  <Toggle key={t} on={tier === t} onClick={() => setTier(t)}>${t}</Toggle>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>Usage limit</legend>
-              <div className="u-chips">
-                {data.windows.map((w) => (
-                  <Toggle key={w.id} on={win === w.id} onClick={() => setWin(w.id)}>
-                    {w.id === 'weekly' ? 'Weekly' : '5-hour'}
-                  </Toggle>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        </div>
-
-        <div className="u-layout">
-          <div className="u-figure">
-            {mobile && (
-              <button className="u-options" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
-                <SlidersHorizontal size={17} aria-hidden="true" />
-                {series.length} {series.length === 1 ? 'model' : 'models'} · {efforts.length} thinking {efforts.length === 1 ? 'level' : 'levels'}
-              </button>
-            )}
-            <div className="u-chart-head">
-              <div className="u-ylabel">Intelligence Index ↑</div>
-              {series.length > 0 && (
-                <label className="u-pareto-toggle">
-                  <input type="checkbox" checked={pareto} onChange={(e) => setPareto(e.target.checked)} />
-                  Pareto line
-                </label>
-              )}
-              <div className="u-key">
-                {plansAt(data, tier).filter(p => p.windows[win]).map(p => (
-                  <span key={p.id} style={{ '--marker': `var(--${p.company})` } as React.CSSProperties}>{p.name}</span>
-                ))}
-              </div>
-              {series.length > 0 && <PngButton make={() => savePng('dots')} />}
+      <UsageHeader>
+        <div className="u-switches">
+          <fieldset>
+            <legend className="u-sr">Monthly plan</legend>
+            <div className="u-chips">
+              {data.tiers.map((t) => (
+                <Toggle key={t} on={tier === t} onClick={() => setTier(t)}>${t}<span className="u-rate">/mo</span></Toggle>
+              ))}
             </div>
-            {noWindow.length > 0 && <p className="u-note">{noWindow.join(' and ')} {noWindow.length === 1 ? 'has' : 'have'} no 5-hour limit.</p>}
-            <Chart series={series} sel={sel} highlight={highlight} pareto={pareto}
-              empty={plansAt(data, tier).some((p) => p.windows[win]) ? undefined : `No $${tier} plan has a 5-hour limit. Switch to Weekly.`} />
-            {series.some((s) => s.model.id === 'gpt-6-3-astra') && (
-              <p className="u-adjustment">
-                <a href={source(astra.source)?.url}>Astra 6.3 gets about {astra.factor}× the included usage of 6.2</a> at Standard speed.
-              </p>
+          </fieldset>
+          <fieldset>
+            <legend className="u-sr">Usage limit</legend>
+            <div className="u-chips">
+              {data.windows.map((w) => (
+                <Toggle key={w.id} on={win === w.id} onClick={() => setWin(w.id)}>
+                  {w.id === 'weekly' ? 'Weekly' : '5-hour'}
+                </Toggle>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <a className="u-method-link" href="/usage/methodology/">Methodology</a>
+        {mobile && available.length > 0 && (
+          <button className="u-options" type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+            <SlidersHorizontal size={16} aria-hidden="true" /> Models <span>{series.length}</span>
+          </button>
+        )}
+      </UsageHeader>
+
+      <main className="u-main u-dashboard" id="main">
+        <div className={`u-layout${available.length ? '' : ' is-unavailable'}`}>
+          <div className="u-figure">
+            <div className="u-head">
+              <h1>How far each AI plan goes</h1>
+              {series.length > 0 && <p className="u-lede">A task is an average question on the <a href={AA_URL}>Artificial Analysis Intelligence Index</a>.</p>}
+            </div>
+            {mobile && series.length > 0 && <div className="u-key">
+              {visiblePlans.map(p => (
+                <span key={p.id}><ProviderMark company={p.company} />{p.name}</span>
+              ))}
+            </div>}
+            {series.length > 0 && (
+              <div className="u-chart-head">
+                <div className="u-ylabel">Intelligence Index ↑</div>
+                <button className="u-pareto-toggle" type="button" aria-pressed={pareto} onClick={() => setPareto(!pareto)}
+                  title="Highlight the best scores at each task count">
+                  <ChartLineUp size={16} aria-hidden="true" /> Pareto line
+                </button>
+                <PngButton chart="scatter plot" make={() => savePng('dots')} />
+              </div>
+            )}
+            {mobile && available.length > 0 && limitNote}
+            {series.length > 0 ? (
+              <Chart series={series} sel={sel} highlight={highlight} pareto={pareto} />
+            ) : (
+              <div className="u-empty" role="status">
+                {available.length ? (
+                  <>No models match these filters.<button type="button" onClick={reset}>Reset view</button></>
+                ) : (
+                  <>No ${tier} plan has a 5-hour limit.<button type="button" onClick={() => setWin('weekly')}>Switch to Weekly</button></>
+                )}
+              </div>
             )}
             {series.length > 0 && (
               <section className="u-bars" aria-labelledby="bars-h">
                 <div className="u-chart-head">
-                  <h2 id="bars-h" className="u-ylabel">Tasks per {per(win)} on the plan{mobile ? '' : ' ↑'}</h2>
-                  <p className="u-key">One bar per thinking level, fading as thinking goes up</p>
-                  <PngButton make={() => savePng('bars')} />
+                  <h2 id="bars-h">Tasks per {per(win)} <span>(log scale)</span></h2>
+                  <PngButton chart="bar chart" make={() => savePng('bars')} />
                 </div>
+                {!mobile && <p className="u-lede">{effortKey}</p>}
                 <BarChart series={series} sel={sel} highlight={highlight} rows={mobile} />
               </section>
             )}
             <p className="u-foot">
-              Scores and costs from <a href={AA_URL}>Artificial Analysis</a> · Dots: log scale on the task axis · Bars: linear · <a href="/usage/methodology/">Methodology →</a>
+              <a href="/usage/methodology/">Methodology</a>
             </p>
           </div>
 
-          {mobile ? (
-            <dialog className="u-drawer" ref={dialog} aria-label="Filter chart">
+          {available.length > 0 && (mobile ? (
+            <dialog closedby="any" className="u-drawer" ref={dialog} aria-label="Filter chart">
               {filters}
               <button type="button" className="u-done" onClick={() => dialog.current?.close()}>
-                Show chart · {series.length} {series.length === 1 ? 'model' : 'models'}
+                {series.length ? 'Show chart' : 'Close filters'}
               </button>
             </dialog>
-          ) : filters}
+          ) : filters)}
 
         </div>
-        <div className="u-below">
-          <PointsTable series={series} sel={sel} />
-        </div>
+        {series.length > 0 && <PointsTable series={series} sel={sel} />}
 
       </main>
     </>

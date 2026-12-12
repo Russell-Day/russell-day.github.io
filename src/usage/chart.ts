@@ -80,7 +80,7 @@ export interface Row {
 
 export const EFFORT_ORDER: Effort[] = ['none', 'low', 'medium', 'high', 'xhigh', 'max', 'persistent'];
 export const EFFORT_LABEL: Record<Effort, string> = {
-  none: 'No thinking', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max', persistent: 'Persistent',
+  none: 'None', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max', persistent: 'Persistent',
 };
 
 /** Each company's plan at a tier (none: the company sits that tier out). */
@@ -127,30 +127,17 @@ export function effortsIn(data: UsageData): Effort[] {
   return EFFORT_ORDER.filter((e) => have.has(e));
 }
 
-/**
- * The x domain for a tier and window: every point any of its plans has, whatever the reader
- * filtered, so the axis holds still while models and levels are switched; padded and widened
- * to whole decades' 1-3 steps.
- */
-export function xDomain(data: UsageData, tier: number, window: WindowId): [number, number] {
-  const xs: number[] = [];
-  for (const p of plansAt(data, tier)) {
-    for (const pts of Object.values(p.windows[window]?.points ?? {})) for (const pt of pts) if (pt.tasks > 0) xs.push(pt.tasks);
-  }
-  if (!xs.length) return [1, 10];
-  return [stepDown(Math.min(...xs) / 1.15), stepUp(Math.max(...xs) * 1.15)];
-}
-
-const STEPS = [1, 3];
-function stepDown(x: number): number {
-  const d = 10 ** Math.floor(Math.log10(x));
-  for (let i = STEPS.length - 1; i >= 0; i--) if (STEPS[i] * d <= x) return STEPS[i] * d;
-  return d;
-}
-function stepUp(x: number): number {
-  const d = 10 ** Math.floor(Math.log10(x));
-  for (const s of [...STEPS, 10]) if (s * d >= x) return s * d;
-  return 10 * d;
+/** Fit the visible task counts in log space, leaving room for the dots at each end. */
+export function xDomain(series: Series[]): [number, number] {
+  const tasks = series.flatMap((s) => s.points.map((p) => p.tasks)).filter((n) => n > 0);
+  if (!tasks.length) return [1, 10];
+  const lo = Math.log10(Math.min(...tasks));
+  const hi = Math.log10(Math.max(...tasks));
+  // Keep a lone point centered and avoid magnifying tiny differences.
+  const margin = 0.04;
+  const span = Math.max(0.6, (hi - lo) / (1 - 2 * margin));
+  const pad = (span - (hi - lo)) / 2;
+  return [10 ** (lo - pad), 10 ** (hi + pad)];
 }
 
 /** Y domain over every score on the page, in tens. */
@@ -173,10 +160,10 @@ export function yScale([d0, d1]: [number, number], [bottom, top]: [number, numbe
   return (v: number) => bottom - ((v - d0) / (d1 - d0)) * (bottom - top);
 }
 
-/** Log ticks at 1, 3 per decade inside the domain (1, 2, 5 when the domain is short). */
-export function logTicks([d0, d1]: [number, number]): number[] {
+/** Use more tick marks per decade when the selected counts cover a narrow range. */
+export function logTicks([d0, d1]: [number, number], dense = false): number[] {
   const decades = Math.log10(d1 / d0);
-  const steps = decades < 1.5 ? [1, 2, 5] : [1, 3];
+  const steps = dense || decades < 1 ? [1, 1.5, 2, 3, 5, 7] : decades < 1.5 ? [1, 2, 5] : [1, 3];
   const out: number[] = [];
   for (let e = Math.floor(Math.log10(d0)); e <= Math.ceil(Math.log10(d1)); e++) {
     for (const s of steps) {
@@ -189,17 +176,43 @@ export function logTicks([d0, d1]: [number, number]): number[] {
 
 /**
  * Thins ticks so labels at least `minGap` px apart fit: all of them if they do, else decades only
- * (1, 10, 100…), else every 2nd, 3rd… decade. `px` maps a value to its x position.
+ * (1, 10, 100…), else every 2nd, 3rd… decade. Short ranges can fit only minor ticks.
  */
 export function fitTicks(ticks: number[], px: (v: number) => number, minGap: number): number[] {
   const fits = (t: number[]) => t.every((v, i) => i === 0 || Math.abs(px(v) - px(t[i - 1])) >= minGap);
   if (fits(ticks)) return ticks;
   const decades = ticks.filter((v) => Number.isInteger(Math.log10(v)));
-  for (let k = 1; k <= decades.length; k++) {
+  // Keep an outer tick when the nearest power of ten is far from the edge.
+  if (decades.length >= 2 && fits(decades)) {
+    const first = ticks[0];
+    const last = ticks[ticks.length - 1];
+    if (Math.abs(px(first) - px(decades[0])) >= minGap) decades.unshift(first);
+    if (Math.abs(px(last) - px(decades[decades.length - 1])) >= minGap) decades.push(last);
+    return decades;
+  }
+  if (decades.length < 2) {
+    const spaced: number[] = [];
+    for (const v of ticks) {
+      if (!spaced.length || Math.abs(px(v) - px(spaced[spaced.length - 1])) >= minGap) spaced.push(v);
+    }
+    return spaced;
+  }
+  for (let k = 2; k <= decades.length; k++) {
     const t = decades.filter((_, i) => i % k === 0);
     if (fits(t)) return t;
   }
   return decades.slice(0, 1);
+}
+
+/** Fill wide gaps at the two ends without stretching the axis or dropping interior labels. */
+export function taskTicks(domain: [number, number], px: (v: number) => number, minGap: number) {
+  const ticks = fitTicks(logTicks(domain), px, minGap);
+  const edges = logTicks(domain, true);
+  const first = edges[0];
+  const last = edges[edges.length - 1];
+  if (first < ticks[0] && px(first) - px(ticks[0]) >= minGap) ticks.unshift(first);
+  if (last > ticks[ticks.length - 1] && px(ticks[ticks.length - 1]) - px(last) >= minGap) ticks.push(last);
+  return ticks;
 }
 
 // Describe the range without exposing any collection dates or sample history.
@@ -222,6 +235,15 @@ export function fmtTasks(n: number): string {
   }
   if (n >= 10) return String(Math.round(n));
   return String(Number(n.toFixed(1)));
+}
+
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const smallCosts = new Intl.NumberFormat('en-US', {
+  style: 'currency', currency: 'USD', minimumSignificantDigits: 2, maximumSignificantDigits: 2,
+});
+
+export function fmtCost(n: number) {
+  return (n > 0 && n < 0.1 ? smallCosts : dollars).format(n);
 }
 
 export function fmtDollars(n: number): string {
@@ -252,6 +274,41 @@ export function spreadLabels(items: { id: string; y: number }[], gap: number, to
   return Object.fromEntries(s.map((it) => [it.id, it.y]));
 }
 
+/** Prefer the empty lower right. On a small plot, show the details below the chart. */
+export function tipPosition(dots: { x: number; y: number }[], selected: { x: number; y: number },
+  right: number, bottom: number, height: number) {
+  const width = 264;
+  const gap = 16;
+  const left = 68;
+  const top = 14;
+  if (right - left < 2 * (width + gap) || bottom - top < height) return;
+  // Slide along the bottom edge when the usual position would hide the vertical guide.
+  const beside = Math.min(right - width, selected.x - width - gap);
+  const candidates = [
+    ...(beside >= left ? [{ left: beside, top: bottom - height }] : []),
+    { left: right - width, top: bottom - height },
+    { left, top },
+    { left, top: bottom - height },
+    { left: right - width, top },
+  ];
+  let best;
+  let fewest = Infinity;
+  for (const box of candidates) {
+    const covers = (d: { x: number; y: number }) => d.x > box.left - gap && d.x < box.left + width + gap &&
+      d.y > box.top - gap && d.y < box.top + height + gap;
+    if (covers(selected)) continue;
+    const crossesGuide = (selected.x >= box.left && selected.x <= box.left + width) ||
+      (selected.y >= box.top && selected.y <= box.top + height);
+    const count = dots.filter(covers).length + (crossesGuide ? 0.5 : 0);
+    if (count < fewest) {
+      best = box;
+      fewest = count;
+      if (!count) break;
+    }
+  }
+  return best;
+}
+
 /** A later SVG circle must not steal the hit from a closer point. */
 export function nearest<T extends { x: number; y: number }>(points: T[], x: number, y: number, radius: number) {
   let match: T | null = null;
@@ -271,7 +328,7 @@ export function overlapping<T extends { x: number; y: number }>(dots: T[], hit: 
   return [hit, ...dots.filter(d => d !== hit && Math.hypot(d.x - hit.x, d.y - hit.y) <= 2 * radius)];
 }
 
-// Bar chart: one group per model, one bar per thinking level, on a linear axis from 0.
+// Bar chart: one group per model, one bar per thinking level, on a shared log scale.
 
 /** Short names under the bars; the full name is in each bar's label. */
 export const EFFORT_SHORT: Record<Effort, string> = {
@@ -285,34 +342,26 @@ export function barOrder(series: Series[]): Series[] {
   return [...series].sort((a, b) => top(a) - top(b) || a.model.name.localeCompare(b.model.name));
 }
 
-const FADE = [1, 0.78, 0.58, 0.42, 0.32, 0.25, 0.2];
+// Keep the fade smaller than the step between neighboring model shades.
+const FADE = [1, 0.99, 0.98, 0.97, 0.96, 0.95, 0.94];
 /** Fill opacity for a level: solid at the lightest level shown, fading as thinking goes up. */
 export function barFade(efforts: Effort[], effort: Effort): number {
   const i = EFFORT_ORDER.filter((e) => efforts.includes(e)).indexOf(effort);
   return FADE[Math.min(Math.max(i, 0), FADE.length - 1)];
 }
 
-/** Ticks from 0 in steps of 1, 2, 2.5 or 5 × 10ⁿ, about `target` of them, the last at or above `max`. */
-export function linTicks(max: number, target = 5): number[] {
-  if (!(max > 0)) return [0, 1];
-  const raw = max / target;
-  const mag = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw * 0.999)!;
-  const out: number[] = [];
-  for (let i = 0; i * step < max * 0.9999 || i === 0; i++) out.push(Number((i * step).toPrecision(6)));
-  out.push(Number((out.length * step).toPrecision(6)));
-  return out;
-}
-
-/**
- * Where the bar axis stops. Normally at the tick above the largest bar; but when one model's
- * largest bar is more than `ratio` times every other model's, the axis fits the runner-up and
- * that model's taller bars are drawn broken, so the rest stay readable.
- */
-export function barAxis(series: Series[], ratio = 3): { ticks: number[]; broken: boolean } {
-  const tops = series.map(top).sort((a, b) => b - a);
-  const broken = tops.length > 1 && tops[0] > ratio * tops[1];
-  return { ticks: linTicks(broken ? tops[1] : tops[0] ?? 0), broken };
+/** One log scale for all models. A tenfold increase adds the same length anywhere on the scale. */
+export function barAxis(series: Series[]) {
+  const counts = series.flatMap((s) => s.points.map((p) => p.tasks)).filter((n) => n > 0);
+  // Normally start at one task. Leave a visible bar even for fractional estimates.
+  const start = Math.min(0, Math.floor(Math.log10(Math.min(...counts) / 1.5)));
+  // Include the next decade when it is within half a step of the largest bar.
+  const peak = Math.log10(Math.max(10, ...counts));
+  const end = Math.max(peak, Math.round(peak));
+  const ticks = [];
+  for (let i = start; i <= end; i++) ticks.push(10 ** i);
+  const fraction = (tasks: number) => tasks > 0 ? (Math.log10(tasks) - start) / (end - start) : 0;
+  return { ticks, fraction };
 }
 
 export interface FrontPoint {

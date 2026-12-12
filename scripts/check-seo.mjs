@@ -93,7 +93,7 @@ try {
     const body = /<div id="root">([\s\S]*)<\/div>\s*<\/body>/.exec(u)?.[1] ?? '';
     assert.ok(body.length > 5000, `#root holds ${body.length} chars`);
     assert.ok(body.includes('<svg'), 'no chart');
-    for (const w of ['Methodology', 'Artificial Analysis', 'One bar per thinking level']) assert.ok(body.includes(w), `${w} missing`);
+    for (const w of ['Methodology', 'Artificial Analysis', 'id="bars-h"', 'X = Extra high']) assert.ok(body.includes(w), `${w} missing`);
     assert.ok(u.includes(`<link rel="canonical" href="${new URL('/usage/', pageUrl).href}"`), 'canonical');
     const locs = [...readFileSync(path.join(out, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     assert.ok(locs.includes(new URL('/usage/', pageUrl).href), 'not in sitemap');
@@ -114,12 +114,28 @@ try {
     assert.ok(locs.includes(new URL('/usage/methodology/', pageUrl).href), 'not in sitemap');
   });
 
-  check('the initial Thinking row leaves none, max and persist off', () => {
+  check('usage controls expose the initial selection without checkboxes', () => {
+    const html = readFileSync(path.join(out, 'usage/index.html'), 'utf8');
+    assert.doesNotMatch(html, /(?:type|role)="checkbox"|class="u-swatch"/);
+    assert.match(html, /<button[^>]*class="u-pareto-toggle"[^>]*aria-pressed="false"/);
+    const shown = html.match(/<button[^>]*class="u-model [^"]+"[^>]*aria-pressed="true"/g) ?? [];
+    const lines = html.match(/<g [^>]*data-model="/g) ?? [];
+    const labels = [...html.matchAll(/<text[^>]*class="u-label"[^>]*>([^<]+)<\/text>/g)].map(([, label]) => label);
+    assert.ok(shown.length > 0);
+    assert.equal(labels.length, lines.length);
+    for (const label of labels) assert.match(label, / \d+(?:\.\d+)?$/, 'keep model versions in chart labels');
+    assert.equal(shown.length, lines.length, 'model toggles must agree with the chart');
+    const table = /<table class="u-table">([\s\S]+?)<\/table>/.exec(html)?.[1] ?? '';
+    const groups = [...table.matchAll(/<th scope="rowgroup"[^>]*>([^<]+)<\/th>/g)];
+    assert.deepEqual(groups.map(([, name]) => name).sort(), labels.sort(), 'one table group per visible model');
+  });
+
+  check('the initial Thinking row leaves None, Max and Persistent off', () => {
     const html = readFileSync(path.join(out, 'usage/index.html'), 'utf8');
     const row = /<div class="u-efforts">(.*?)<\/div>/.exec(html)?.[1] ?? '';
     const buttons = [...row.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]+)<\/button>/g)];
-    assert.deepEqual(buttons.map(([, , name]) => name), ['none', 'low', 'medium', 'high', 'xhigh', 'max', 'persist']);
-    assert.deepEqual(buttons.filter(([, state]) => state === 'false').map(([, , name]) => name), ['none', 'max', 'persist']);
+    assert.deepEqual(buttons.map(([, , name]) => name), ['None', 'Low', 'Medium', 'High', 'X-high', 'Max', 'Persistent']);
+    assert.deepEqual(buttons.filter(([, state]) => state === 'false').map(([, , name]) => name), ['None', 'Max', 'Persistent']);
   });
 
   check('the home hero links to /usage/ with its card', () => {
