@@ -74,6 +74,12 @@ export default function Site() {
                   <use href="#arrow" />
                 </svg>
               </a>
+              <a className="usage-card" href="/usage/">
+                AI plan usage{' '}
+                <svg className="arrow" aria-hidden="true">
+                  <use href="#arrow" />
+                </svg>
+              </a>
             </div>
           </div>
           <figure className="lead">

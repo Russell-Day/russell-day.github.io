@@ -41,3 +41,6 @@ backend
 image-prompts.mdnp
 src/images/research
 *.tsbuildinfo
+
+# Usage page: machine-specific sources (account names, paths); see scripts/usage/sources.example.json
+scripts/usage/*.local.json

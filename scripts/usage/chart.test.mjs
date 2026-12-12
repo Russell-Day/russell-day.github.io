@@ -1,0 +1,151 @@
+// Tests for the /usage page's pure chart helpers (src/usage/chart.ts; Node strips its types).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+  nearest, overlapping, view, effortsIn, xDomain, yDomain, xScale, yScale, logTicks, fmtTasks, fmtDollars, fmtDay, spreadLabels, plansAt, fitTicks, rangeText,
+} from '../../src/usage/chart.ts';
+
+const data = JSON.parse(fs.readFileSync(new URL('../../src/usage/data.json', import.meta.url)));
+const all = (window = 'weekly', tier = 20) => ({ tier, window, efforts: effortsIn(data), off: [] });
+
+test('view: each tier shows one plan per company, models not on it greyed with a reason', () => {
+  for (const tier of data.tiers) {
+    const { series, rows } = view(data, all('weekly', tier));
+    assert.equal(rows.length, data.models.length, 'one sidebar row per model');
+    for (const s of series) assert.equal(s.plan.tier, tier);
+    for (const r of rows.filter((r) => r.state === 'absent')) assert.ok(r.reason, `${r.model.id} at $${tier} has a reason`);
+  }
+  const r20 = view(data, all('weekly', 20)).rows;
+  assert.match(r20.find((r) => r.model.id === 'claude-fable-5-2').reason, /Fable/);
+  assert.equal(r20.find((r) => r.model.id === 'gemini-4-carbon').state, 'absent');
+});
+
+test('view: plans with no 5-hour limit drop out of the 5-hour view with their own reason', () => {
+  const { series, rows } = view(data, all('session', 200));
+  assert.ok(!series.some((s) => s.plan.id === 'claude-ultra'));
+  assert.equal(rows.find((r) => r.model.id === 'claude-opus-5-5').reason, data.plans.find((p) => p.id === 'claude-ultra').noSession);
+});
+
+test('view: switched-off models and filtered levels leave the chart but keep their row', () => {
+  const sel = { ...all(), off: ['claude-opus-5-5'], efforts: ['high'] };
+  const { series, rows } = view(data, sel);
+  assert.ok(!series.some((s) => s.model.id === 'claude-opus-5-5'));
+  assert.equal(rows.find((r) => r.model.id === 'claude-opus-5-5').state, 'off');
+  for (const s of series) for (const p of s.points) assert.equal(p.effort, 'high');
+});
+
+test('xDomain holds every point of the tier and window, whatever is filtered', () => {
+  for (const tier of data.tiers) {
+    for (const w of ['weekly', 'session']) {
+      const [d0, d1] = xDomain(data, tier, w);
+      assert.ok(d0 > 0 && d0 < d1);
+      for (const p of plansAt(data, tier)) {
+        for (const pts of Object.values(p.windows[w]?.points ?? {})) {
+          for (const pt of pts) assert.ok(pt.tasks >= d0 && pt.tasks <= d1, `${p.id} ${pt.tasks} in [${d0}, ${d1}]`);
+        }
+      }
+    }
+  }
+});
+
+test('xScale is reversed log: more tasks sit further left', () => {
+  const x = xScale([1, 1000], [0, 300]);
+  assert.equal(x(1000), 0);
+  assert.equal(x(1), 300);
+  assert.equal(Math.round(x(10)), 200);
+  assert.ok(x(500) < x(50));
+});
+
+test('yScale and yDomain', () => {
+  const y = yScale([0, 100], [400, 0]);
+  assert.equal(y(0), 400);
+  assert.equal(y(100), 0);
+  const [y0, y1] = yDomain(data);
+  assert.equal(y0 % 10, 0);
+  assert.equal(y1 % 10, 0);
+  for (const m of data.models) for (const e of m.efforts) assert.ok(e.score > y0 && e.score < y1);
+});
+
+test('logTicks: 1-3 per decade, 1-2-5 on short domains', () => {
+  assert.deepEqual(logTicks([1, 1000]), [1, 3, 10, 30, 100, 300, 1000]);
+  assert.deepEqual(logTicks([10, 300]), [10, 20, 50, 100, 200]);
+});
+
+test('formats', () => {
+  assert.equal(fmtTasks(4.54), '4.5');
+  assert.equal(fmtTasks(45.4), '45');
+  assert.equal(fmtTasks(4540), '4.5k');
+  assert.equal(fmtTasks(45400), '45k');
+  assert.equal(fmtDollars(1902.4), '$1,902');
+  assert.equal(fmtDay('2026-11-18'), 'Nov 18');
+});
+
+test('spreadLabels keeps order, a minimum gap and the bounds', () => {
+  const out = spreadLabels([{ id: 'a', y: 50 }, { id: 'b', y: 51 }, { id: 'c', y: 52 }, { id: 'd', y: 199 }], 10, 0, 200);
+  assert.ok(out.b - out.a >= 10 && out.c - out.b >= 10);
+  assert.ok(out.a < out.b && out.b < out.c && out.c < out.d);
+  assert.ok(out.d <= 200 && out.a >= 0);
+});
+
+test('fitTicks keeps every tick label apart at phone and desktop widths', () => {
+  for (const tier of [20, 100, 200]) {
+    for (const win of ['weekly', 'session']) {
+      const xd = xDomain(data, tier, win);
+      if (!xd) continue;
+      for (const [w, gap] of [[320, 11 * 3.4], [390, 11 * 3.4], [760, 12 * 3.4], [1440, 12 * 3.4]]) {
+        const x = xScale(xd, [34, w - 112]);
+        const t = fitTicks(logTicks(xd), x, gap);
+        assert.ok(t.length >= 1, `${tier} ${win} ${w}: no ticks`);
+        for (let i = 1; i < t.length; i++) assert.ok(Math.abs(x(t[i]) - x(t[i - 1])) >= gap, `${tier} ${win} ${w}: ${t[i - 1]}/${t[i]}`);
+      }
+    }
+  }
+  const x = (v) => Math.log10(v) * 100;
+  assert.deepEqual(fitTicks([1, 3, 10, 30, 100], x, 40), [1, 3, 10, 30, 100]);
+  assert.deepEqual(fitTicks([1, 3, 10, 30, 100], x, 80), [1, 10, 100]);
+  assert.deepEqual(fitTicks([1, 3, 10, 30, 100, 300, 1000], x, 150), [1, 100]);
+});
+
+test('rangeText names where each range comes from, including the Fable gauge', () => {
+  const plan = (id) => data.plans.find((p) => p.id === id);
+  const fable = data.models.find((m) => m.id === 'claude-fable-5-2');
+  const opus = data.models.find((m) => m.id === 'claude-opus-5-5');
+  assert.equal(rangeText(plan('claude-max-5x'), 'weekly', fable), 'scaled from Claude Pro’s weekly estimate, with Claude Ultra’s Fable 5.2 cap');
+  assert.equal(rangeText(plan('claude-max-5x'), 'weekly', opus), 'scaled from Claude Pro’s weekly estimate');
+  assert.match(rangeText(plan('claude-max-5x'), 'session', fable), /^scaled from Claude Pro’s 5-hour estimate, with Claude Ultra’s Fable 5.2 cap$/);
+  const ultra = data.plans.find((p) => p.name === 'Claude Ultra');
+  assert.equal(rangeText(ultra, 'weekly', fable), 'middle 50% of estimates, with the Fable 5.2 cap');
+  assert.equal(rangeText(ultra, 'weekly', opus), 'middle 50% of estimates');
+  const sol = data.models.find((m) => m.id === 'gpt-6-2-sol');
+  assert.equal(rangeText(plan('chatgpt-plus'), 'session', sol), 'scaled from ChatGPT Pro 100’s weekly estimate');
+  assert.equal(rangeText(plan('google-ultra-5x'), 'session', data.models.find((m) => m.id === 'gemini-4-neon')), 'scaled from Google AI Pro’s 5-hour estimate');
+  // Every extrapolated window names a source window that the source plan really has.
+  for (const p of data.plans) for (const [id, w] of Object.entries(p.windows)) {
+    if (w?.kind !== 'extrapolated') continue;
+    const src = data.plans.find((q) => q.name === w.basedOn);
+    assert.ok(src?.windows[w.basedOnWindow], `${p.name} ${id}: ${w.basedOn} has no ${w.basedOnWindow} window`);
+  }
+});
+
+test('the closest dot wins even when the hit areas overlap', () => {
+  const dots = [{ x: 9, y: 6 }, { x: 12, y: 7 }];
+  assert.equal(nearest(dots, 10, 6, 16), dots[0]);
+  assert.equal(nearest(dots, 12, 7, 16), dots[1]);
+  assert.equal(nearest(dots, 30, 24, 16), null);
+});
+
+test('the model list explains missing effort scores', () => {
+  for (const effort of effortsIn(data)) {
+    const { series, rows } = view(data, { ...all(), efforts: [effort] });
+    assert.deepEqual(rows.filter(r => r.state === 'on').map(r => r.model), series.map(s => s.model));
+    for (const row of rows.filter(r => r.state === 'absent')) assert.ok(row.reason);
+  }
+});
+
+test('a tap includes touching dots, with the nearest result first and the guides on it', () => {
+  const dots = [{ x: 10, y: 30 }, { x: 11.3, y: 30 }, { x: 11.3, y: 30 }, { x: 19, y: 30 }];
+  const hit = nearest(dots, 11.3, 30, 18);
+  assert.deepEqual(overlapping(dots, hit, 3.4), [dots[1], dots[0], dots[2]]);
+  assert.deepEqual(overlapping(dots, hit, 4), [dots[1], dots[0], dots[2], dots[3]]);
+});

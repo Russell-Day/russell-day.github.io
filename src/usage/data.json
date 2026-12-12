@@ -1,0 +1,2808 @@
+{
+ "built": "2026-12-12",
+ "aa": {
+  "fetched": "2026-12-12",
+  "source": "https://artificialanalysis.ai/",
+  "intelligenceIndexVersion": 5
+ },
+ "checked": "2026-12-12",
+ "includedUsage": {
+  "gpt-6-3-astra": {
+   "relativeTo": "gpt-6-2-astra",
+   "factor": 3,
+   "source": "openai-work"
+  }
+ },
+ "tiers": [
+  20,
+  100,
+  200
+ ],
+ "companies": [
+  {
+   "id": "anthropic",
+   "name": "Anthropic",
+   "app": "Claude"
+  },
+  {
+   "id": "openai",
+   "name": "OpenAI",
+   "app": "ChatGPT / Codex"
+  },
+  {
+   "id": "google",
+   "name": "Google",
+   "app": "Antigravity"
+  }
+ ],
+ "windows": [
+  {
+   "id": "weekly",
+   "label": "Weekly limit"
+  },
+  {
+   "id": "session",
+   "label": "5-hour limit"
+  }
+ ],
+ "models": [
+  {
+   "id": "claude-fable-5-2",
+   "company": "anthropic",
+   "name": "Claude Fable 5.2",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 54,
+     "costPerTask": 3.1
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 56,
+     "costPerTask": 3.8
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 62,
+     "costPerTask": 9.08
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 62,
+     "costPerTask": 14.83
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 65,
+     "costPerTask": 26.54
+    }
+   ]
+  },
+  {
+   "id": "claude-opus-5-5",
+   "company": "anthropic",
+   "name": "Claude Opus 5.5",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 35,
+     "costPerTask": 0.98
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 48,
+     "costPerTask": 2.45
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 52,
+     "costPerTask": 3.46
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 58,
+     "costPerTask": 6.05
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 59,
+     "costPerTask": 10.04
+    }
+   ]
+  },
+  {
+   "id": "claude-sonnet-5-5",
+   "company": "anthropic",
+   "name": "Claude Sonnet 5.5",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 26,
+     "costPerTask": 0.51
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 31,
+     "costPerTask": 0.78
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 41,
+     "costPerTask": 1.64
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 50,
+     "costPerTask": 4.09
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 55,
+     "costPerTask": 10.02
+    }
+   ]
+  },
+  {
+   "id": "claude-haiku-5-5",
+   "company": "anthropic",
+   "name": "Claude Haiku 5.5",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 19,
+     "costPerTask": 0.12
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 25,
+     "costPerTask": 0.34
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 30,
+     "costPerTask": 0.66
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 35,
+     "costPerTask": 1.09
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 37,
+     "costPerTask": 1.87
+    }
+   ]
+  },
+  {
+   "id": "gpt-6-3-astra",
+   "company": "openai",
+   "name": "GPT-6.3 Astra",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 43,
+     "costPerTask": 0.39
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 57,
+     "costPerTask": 1.01
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 61,
+     "costPerTask": 1.95
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 62,
+     "costPerTask": 2.74
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 64,
+     "costPerTask": 6.13
+    },
+    {
+     "effort": "persistent",
+     "label": "Persistent",
+     "score": 63,
+     "costPerTask": 18.53
+    }
+   ]
+  },
+  {
+   "id": "gpt-6-2-astra",
+   "company": "openai",
+   "name": "GPT-6.2 Astra",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 46,
+     "costPerTask": 0.66
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 57,
+     "costPerTask": 1.62
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 60,
+     "costPerTask": 2.07
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 62,
+     "costPerTask": 2.52
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 62,
+     "costPerTask": 4
+    }
+   ]
+  },
+  {
+   "id": "gpt-6-2-sol",
+   "company": "openai",
+   "name": "GPT-6.2 Sol",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 41,
+     "costPerTask": 0.18
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 52,
+     "costPerTask": 0.41
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 55,
+     "costPerTask": 0.56
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 56,
+     "costPerTask": 0.65
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 57,
+     "costPerTask": 1.01
+    }
+   ]
+  },
+  {
+   "id": "gpt-6-1-terra",
+   "company": "openai",
+   "name": "GPT-6.1 Terra",
+   "efforts": [
+    {
+     "effort": "none",
+     "label": "No thinking",
+     "score": 30,
+     "costPerTask": 0.23
+    },
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 29,
+     "costPerTask": 0.0713
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 38,
+     "costPerTask": 0.17
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 43,
+     "costPerTask": 0.26
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 45,
+     "costPerTask": 0.4
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 51,
+     "costPerTask": 0.96
+    }
+   ]
+  },
+  {
+   "id": "gpt-6-luna",
+   "company": "openai",
+   "name": "GPT-6 Luna",
+   "efforts": [
+    {
+     "effort": "none",
+     "label": "No thinking",
+     "score": 9,
+     "costPerTask": 0.0985
+    },
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 10,
+     "costPerTask": 0.0056
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 18,
+     "costPerTask": 0.0459
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 21,
+     "costPerTask": 0.0845
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 23,
+     "costPerTask": 0.14
+    },
+    {
+     "effort": "max",
+     "label": "Max",
+     "score": 28,
+     "costPerTask": 0.2
+    }
+   ]
+  },
+  {
+   "id": "gemini-4-carbon",
+   "company": "google",
+   "name": "Gemini 4 Carbon",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 54,
+     "costPerTask": 7.19
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 58,
+     "costPerTask": 6.59
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 60,
+     "costPerTask": 7.76
+    }
+   ]
+  },
+  {
+   "id": "gemini-4-neon",
+   "company": "google",
+   "name": "Gemini 4 Neon",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 44,
+     "costPerTask": 0.88
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 55,
+     "costPerTask": 1.9
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 60,
+     "costPerTask": 3.74
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 62,
+     "costPerTask": 6.44
+    }
+   ]
+  },
+  {
+   "id": "gemini-4-argon",
+   "company": "google",
+   "name": "Gemini 4 Argon",
+   "efforts": [
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 48,
+     "costPerTask": 8.63
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 51,
+     "costPerTask": 7.06
+    }
+   ]
+  },
+  {
+   "id": "gemini-4-hydrogen",
+   "company": "google",
+   "name": "Gemini 4 Hydrogen",
+   "efforts": [
+    {
+     "effort": "low",
+     "label": "Low",
+     "score": 27,
+     "costPerTask": 0.37
+    },
+    {
+     "effort": "medium",
+     "label": "Medium",
+     "score": 41,
+     "costPerTask": 0.8
+    },
+    {
+     "effort": "high",
+     "label": "High",
+     "score": 51,
+     "costPerTask": 1.87
+    },
+    {
+     "effort": "xhigh",
+     "label": "Extra high",
+     "score": 54,
+     "costPerTask": 3.16
+    }
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "id": "claude-pro",
+   "company": "anthropic",
+   "name": "Claude Pro",
+   "price": 20,
+   "tier": 20,
+   "source": "claude-pricing",
+   "noSession": null,
+   "notOnPlan": {
+    "claude-fable-5-2": "Fable requires usage credits"
+   },
+   "caps": {},
+   "windows": {
+    "weekly": {
+     "kind": "measured",
+     "points": {
+      "claude-opus-5-5": [
+       {
+        "effort": "low",
+        "score": 35,
+        "tasks": 240,
+        "lo": 181,
+        "hi": 247
+       },
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 95.9,
+        "lo": 72.5,
+        "hi": 98.6
+       },
+       {
+        "effort": "high",
+        "score": 52,
+        "tasks": 67.9,
+        "lo": 51.3,
+        "hi": 69.8
+       },
+       {
+        "effort": "xhigh",
+        "score": 58,
+        "tasks": 38.8,
+        "lo": 29.4,
+        "hi": 39.9
+       },
+       {
+        "effort": "max",
+        "score": 59,
+        "tasks": 23.4,
+        "lo": 17.7,
+        "hi": 24.1
+       }
+      ],
+      "claude-sonnet-5-5": [
+       {
+        "effort": "low",
+        "score": 26,
+        "tasks": 461,
+        "lo": 348,
+        "hi": 474
+       },
+       {
+        "effort": "medium",
+        "score": 31,
+        "tasks": 301,
+        "lo": 228,
+        "hi": 310
+       },
+       {
+        "effort": "high",
+        "score": 41,
+        "tasks": 143,
+        "lo": 108,
+        "hi": 147
+       },
+       {
+        "effort": "xhigh",
+        "score": 50,
+        "tasks": 57.4,
+        "lo": 43.4,
+        "hi": 59.1
+       },
+       {
+        "effort": "max",
+        "score": 55,
+        "tasks": 23.4,
+        "lo": 17.7,
+        "hi": 24.1
+       }
+      ],
+      "claude-haiku-5-5": [
+       {
+        "effort": "low",
+        "score": 19,
+        "tasks": 1958,
+        "lo": 1480,
+        "hi": 2013
+       },
+       {
+        "effort": "medium",
+        "score": 25,
+        "tasks": 691,
+        "lo": 523,
+        "hi": 711
+       },
+       {
+        "effort": "high",
+        "score": 30,
+        "tasks": 356,
+        "lo": 269,
+        "hi": 366
+       },
+       {
+        "effort": "xhigh",
+        "score": 35,
+        "tasks": 216,
+        "lo": 163,
+        "hi": 222
+       },
+       {
+        "effort": "max",
+        "score": 37,
+        "tasks": 126,
+        "lo": 95,
+        "hi": 129
+       }
+      ]
+     }
+    },
+    "session": {
+     "kind": "measured",
+     "points": {
+      "claude-opus-5-5": [
+       {
+        "effort": "low",
+        "score": 35,
+        "tasks": 38.3,
+        "lo": 35.3,
+        "hi": 39
+       },
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 15.3,
+        "lo": 14.1,
+        "hi": 15.6
+       },
+       {
+        "effort": "high",
+        "score": 52,
+        "tasks": 10.8,
+        "lo": 10,
+        "hi": 11
+       },
+       {
+        "effort": "xhigh",
+        "score": 58,
+        "tasks": 6.2,
+        "lo": 5.7,
+        "hi": 6.3
+       },
+       {
+        "effort": "max",
+        "score": 59,
+        "tasks": 3.7,
+        "lo": 3.4,
+        "hi": 3.8
+       }
+      ],
+      "claude-sonnet-5-5": [
+       {
+        "effort": "low",
+        "score": 26,
+        "tasks": 73.5,
+        "lo": 67.9,
+        "hi": 74.9
+       },
+       {
+        "effort": "medium",
+        "score": 31,
+        "tasks": 48.1,
+        "lo": 44.4,
+        "hi": 48.9
+       },
+       {
+        "effort": "high",
+        "score": 41,
+        "tasks": 22.9,
+        "lo": 21.1,
+        "hi": 23.3
+       },
+       {
+        "effort": "xhigh",
+        "score": 50,
+        "tasks": 9.2,
+        "lo": 8.5,
+        "hi": 9.3
+       },
+       {
+        "effort": "max",
+        "score": 55,
+        "tasks": 3.7,
+        "lo": 3.5,
+        "hi": 3.8
+       }
+      ],
+      "claude-haiku-5-5": [
+       {
+        "effort": "low",
+        "score": 19,
+        "tasks": 313,
+        "lo": 288,
+        "hi": 318
+       },
+       {
+        "effort": "medium",
+        "score": 25,
+        "tasks": 110,
+        "lo": 102,
+        "hi": 112
+       },
+       {
+        "effort": "high",
+        "score": 30,
+        "tasks": 56.8,
+        "lo": 52.4,
+        "hi": 57.8
+       },
+       {
+        "effort": "xhigh",
+        "score": 35,
+        "tasks": 34.4,
+        "lo": 31.8,
+        "hi": 35
+       },
+       {
+        "effort": "max",
+        "score": 37,
+        "tasks": 20.1,
+        "lo": 18.5,
+        "hi": 20.4
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "claude-max-5x",
+   "company": "anthropic",
+   "name": "Claude Max",
+   "price": 100,
+   "tier": 100,
+   "source": "claude-max",
+   "noSession": null,
+   "notOnPlan": {},
+   "caps": {
+    "claude-fable-5-2": {
+     "share": 0.5,
+     "hasWeeklyCap": true,
+     "source": "claude-fable",
+     "basedOn": "Claude Ultra",
+     "ratio": 0.5,
+     "assumption": "Anthropic doesn't publish the Fable limit. The estimate uses half the Ultra limit for Max."
+    }
+   },
+   "windows": {
+    "weekly": {
+     "kind": "extrapolated",
+     "basedOn": "Claude Pro",
+     "basedOnWindow": "weekly",
+     "ratio": 5,
+     "source": "claude-max",
+     "points": {
+      "claude-fable-5-2": [
+       {
+        "effort": "low",
+        "score": 54,
+        "tasks": 30.2,
+        "lo": 22.1,
+        "hi": 68.8
+       },
+       {
+        "effort": "medium",
+        "score": 56,
+        "tasks": 24.7,
+        "lo": 18,
+        "hi": 56.1
+       },
+       {
+        "effort": "high",
+        "score": 62,
+        "tasks": 10.3,
+        "lo": 7.5,
+        "hi": 23.5
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 6.3,
+        "lo": 4.6,
+        "hi": 14.4
+       },
+       {
+        "effort": "max",
+        "score": 65,
+        "tasks": 3.5,
+        "lo": 2.6,
+        "hi": 8
+       }
+      ],
+      "claude-opus-5-5": [
+       {
+        "effort": "low",
+        "score": 35,
+        "tasks": 1199,
+        "lo": 906,
+        "hi": 1233
+       },
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 479,
+        "lo": 363,
+        "hi": 493
+       },
+       {
+        "effort": "high",
+        "score": 52,
+        "tasks": 339,
+        "lo": 257,
+        "hi": 349
+       },
+       {
+        "effort": "xhigh",
+        "score": 58,
+        "tasks": 194,
+        "lo": 147,
+        "hi": 200
+       },
+       {
+        "effort": "max",
+        "score": 59,
+        "tasks": 117,
+        "lo": 88.5,
+        "hi": 120
+       }
+      ],
+      "claude-sonnet-5-5": [
+       {
+        "effort": "low",
+        "score": 26,
+        "tasks": 2303,
+        "lo": 1742,
+        "hi": 2369
+       },
+       {
+        "effort": "medium",
+        "score": 31,
+        "tasks": 1506,
+        "lo": 1139,
+        "hi": 1549
+       },
+       {
+        "effort": "high",
+        "score": 41,
+        "tasks": 716,
+        "lo": 542,
+        "hi": 737
+       },
+       {
+        "effort": "xhigh",
+        "score": 50,
+        "tasks": 287,
+        "lo": 217,
+        "hi": 295
+       },
+       {
+        "effort": "max",
+        "score": 55,
+        "tasks": 117,
+        "lo": 88.6,
+        "hi": 121
+       }
+      ],
+      "claude-haiku-5-5": [
+       {
+        "effort": "low",
+        "score": 19,
+        "tasks": 9788,
+        "lo": 7402,
+        "hi": 10067
+       },
+       {
+        "effort": "medium",
+        "score": 25,
+        "tasks": 3455,
+        "lo": 2613,
+        "hi": 3553
+       },
+       {
+        "effort": "high",
+        "score": 30,
+        "tasks": 1780,
+        "lo": 1346,
+        "hi": 1830
+       },
+       {
+        "effort": "xhigh",
+        "score": 35,
+        "tasks": 1078,
+        "lo": 815,
+        "hi": 1108
+       },
+       {
+        "effort": "max",
+        "score": 37,
+        "tasks": 628,
+        "lo": 475,
+        "hi": 646
+       }
+      ]
+     }
+    },
+    "session": {
+     "kind": "extrapolated",
+     "basedOn": "Claude Pro",
+     "basedOnWindow": "session",
+     "ratio": 5,
+     "source": "claude-max",
+     "points": {
+      "claude-fable-5-2": [
+       {
+        "effort": "low",
+        "score": 54,
+        "tasks": 30.2,
+        "lo": 22.1,
+        "hi": 61.6
+       },
+       {
+        "effort": "medium",
+        "score": 56,
+        "tasks": 24.7,
+        "lo": 18,
+        "hi": 50.2
+       },
+       {
+        "effort": "high",
+        "score": 62,
+        "tasks": 10.3,
+        "lo": 7.5,
+        "hi": 21
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 6.3,
+        "lo": 4.6,
+        "hi": 12.9
+       },
+       {
+        "effort": "max",
+        "score": 65,
+        "tasks": 3.5,
+        "lo": 2.6,
+        "hi": 7.2
+       }
+      ],
+      "claude-opus-5-5": [
+       {
+        "effort": "low",
+        "score": 35,
+        "tasks": 191,
+        "lo": 177,
+        "hi": 195
+       },
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 76.6,
+        "lo": 70.6,
+        "hi": 77.9
+       },
+       {
+        "effort": "high",
+        "score": 52,
+        "tasks": 54.2,
+        "lo": 50,
+        "hi": 55.2
+       },
+       {
+        "effort": "xhigh",
+        "score": 58,
+        "tasks": 31,
+        "lo": 28.6,
+        "hi": 31.6
+       },
+       {
+        "effort": "max",
+        "score": 59,
+        "tasks": 18.7,
+        "lo": 17.2,
+        "hi": 19
+       }
+      ],
+      "claude-sonnet-5-5": [
+       {
+        "effort": "low",
+        "score": 26,
+        "tasks": 368,
+        "lo": 339,
+        "hi": 374
+       },
+       {
+        "effort": "medium",
+        "score": 31,
+        "tasks": 240,
+        "lo": 222,
+        "hi": 245
+       },
+       {
+        "effort": "high",
+        "score": 41,
+        "tasks": 114,
+        "lo": 106,
+        "hi": 116
+       },
+       {
+        "effort": "xhigh",
+        "score": 50,
+        "tasks": 45.9,
+        "lo": 42.3,
+        "hi": 46.7
+       },
+       {
+        "effort": "max",
+        "score": 55,
+        "tasks": 18.7,
+        "lo": 17.3,
+        "hi": 19.1
+       }
+      ],
+      "claude-haiku-5-5": [
+       {
+        "effort": "low",
+        "score": 19,
+        "tasks": 1563,
+        "lo": 1442,
+        "hi": 1591
+       },
+       {
+        "effort": "medium",
+        "score": 25,
+        "tasks": 552,
+        "lo": 509,
+        "hi": 561
+       },
+       {
+        "effort": "high",
+        "score": 30,
+        "tasks": 284,
+        "lo": 262,
+        "hi": 289
+       },
+       {
+        "effort": "xhigh",
+        "score": 35,
+        "tasks": 172,
+        "lo": 159,
+        "hi": 175
+       },
+       {
+        "effort": "max",
+        "score": 37,
+        "tasks": 100,
+        "lo": 92.5,
+        "hi": 102
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "claude-ultra",
+   "company": "anthropic",
+   "name": "Claude Ultra",
+   "price": 200,
+   "tier": 200,
+   "source": "claude-pricing",
+   "noSession": "No 5-hour limit on Ultra",
+   "notOnPlan": {},
+   "caps": {
+    "claude-fable-5-2": {
+     "share": 0.5,
+     "hasWeeklyCap": true,
+     "source": "claude-fable"
+    }
+   },
+   "windows": {
+    "weekly": {
+     "kind": "measured",
+     "points": {
+      "claude-fable-5-2": [
+       {
+        "effort": "low",
+        "score": 54,
+        "tasks": 60.5,
+        "lo": 44.2,
+        "hi": 138
+       },
+       {
+        "effort": "medium",
+        "score": 56,
+        "tasks": 49.3,
+        "lo": 36,
+        "hi": 112
+       },
+       {
+        "effort": "high",
+        "score": 62,
+        "tasks": 20.6,
+        "lo": 15.1,
+        "hi": 47
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 12.6,
+        "lo": 9.2,
+        "hi": 28.8
+       },
+       {
+        "effort": "max",
+        "score": 65,
+        "tasks": 7.1,
+        "lo": 5.2,
+        "hi": 16.1
+       }
+      ],
+      "claude-opus-5-5": [
+       {
+        "effort": "low",
+        "score": 35,
+        "tasks": 1941,
+        "lo": 1923,
+        "hi": 2159
+       },
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 776,
+        "lo": 769,
+        "hi": 863
+       },
+       {
+        "effort": "high",
+        "score": 52,
+        "tasks": 550,
+        "lo": 545,
+        "hi": 611
+       },
+       {
+        "effort": "xhigh",
+        "score": 58,
+        "tasks": 314,
+        "lo": 311,
+        "hi": 350
+       },
+       {
+        "effort": "max",
+        "score": 59,
+        "tasks": 189,
+        "lo": 188,
+        "hi": 211
+       }
+      ],
+      "claude-sonnet-5-5": [
+       {
+        "effort": "low",
+        "score": 26,
+        "tasks": 3729,
+        "lo": 3695,
+        "hi": 4148
+       },
+       {
+        "effort": "medium",
+        "score": 31,
+        "tasks": 2438,
+        "lo": 2416,
+        "hi": 2712
+       },
+       {
+        "effort": "high",
+        "score": 41,
+        "tasks": 1160,
+        "lo": 1149,
+        "hi": 1290
+       },
+       {
+        "effort": "xhigh",
+        "score": 50,
+        "tasks": 465,
+        "lo": 461,
+        "hi": 517
+       },
+       {
+        "effort": "max",
+        "score": 55,
+        "tasks": 190,
+        "lo": 188,
+        "hi": 211
+       }
+      ],
+      "claude-haiku-5-5": [
+       {
+        "effort": "low",
+        "score": 19,
+        "tasks": 15848,
+        "lo": 15704,
+        "hi": 17629
+       },
+       {
+        "effort": "medium",
+        "score": 25,
+        "tasks": 5593,
+        "lo": 5542,
+        "hi": 6222
+       },
+       {
+        "effort": "high",
+        "score": 30,
+        "tasks": 2881,
+        "lo": 2855,
+        "hi": 3205
+       },
+       {
+        "effort": "xhigh",
+        "score": 35,
+        "tasks": 1745,
+        "lo": 1729,
+        "hi": 1941
+       },
+       {
+        "effort": "max",
+        "score": 37,
+        "tasks": 1017,
+        "lo": 1008,
+        "hi": 1131
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "chatgpt-plus",
+   "company": "openai",
+   "name": "ChatGPT Plus",
+   "price": 20,
+   "tier": 20,
+   "source": "openai-pro",
+   "noSession": null,
+   "notOnPlan": {},
+   "caps": {},
+   "windows": {
+    "weekly": {
+     "kind": "extrapolated",
+     "basedOn": "ChatGPT Pro 100",
+     "basedOnWindow": "weekly",
+     "ratio": 0.2,
+     "source": "limitwatch",
+     "points": {
+      "gpt-6-3-astra": [
+       {
+        "effort": "low",
+        "score": 43,
+        "tasks": 603,
+        "lo": 583,
+        "hi": 745
+       },
+       {
+        "effort": "medium",
+        "score": 57,
+        "tasks": 233,
+        "lo": 225,
+        "hi": 288
+       },
+       {
+        "effort": "high",
+        "score": 61,
+        "tasks": 121,
+        "lo": 117,
+        "hi": 149
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 85.8,
+        "lo": 83,
+        "hi": 106
+       },
+       {
+        "effort": "max",
+        "score": 64,
+        "tasks": 38.4,
+        "lo": 37.1,
+        "hi": 47.4
+       },
+       {
+        "effort": "persistent",
+        "score": 63,
+        "tasks": 12.7,
+        "lo": 12.3,
+        "hi": 15.7
+       }
+      ],
+      "gpt-6-2-astra": [
+       {
+        "effort": "low",
+        "score": 46,
+        "tasks": 119,
+        "lo": 115,
+        "hi": 147
+       },
+       {
+        "effort": "medium",
+        "score": 57,
+        "tasks": 48.4,
+        "lo": 46.8,
+        "hi": 59.8
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 37.9,
+        "lo": 36.6,
+        "hi": 46.8
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 31.1,
+        "lo": 30.1,
+        "hi": 38.5
+       },
+       {
+        "effort": "max",
+        "score": 62,
+        "tasks": 19.6,
+        "lo": 19,
+        "hi": 24.2
+       }
+      ],
+      "gpt-6-2-sol": [
+       {
+        "effort": "low",
+        "score": 41,
+        "tasks": 435,
+        "lo": 421,
+        "hi": 538
+       },
+       {
+        "effort": "medium",
+        "score": 52,
+        "tasks": 191,
+        "lo": 185,
+        "hi": 236
+       },
+       {
+        "effort": "high",
+        "score": 55,
+        "tasks": 140,
+        "lo": 135,
+        "hi": 173
+       },
+       {
+        "effort": "xhigh",
+        "score": 56,
+        "tasks": 121,
+        "lo": 117,
+        "hi": 149
+       },
+       {
+        "effort": "max",
+        "score": 57,
+        "tasks": 77.6,
+        "lo": 75.1,
+        "hi": 95.9
+       }
+      ],
+      "gpt-6-1-terra": [
+       {
+        "effort": "none",
+        "score": 30,
+        "tasks": 341,
+        "lo": 330,
+        "hi": 421
+       },
+       {
+        "effort": "low",
+        "score": 29,
+        "tasks": 1099,
+        "lo": 1064,
+        "hi": 1359
+       },
+       {
+        "effort": "medium",
+        "score": 38,
+        "tasks": 461,
+        "lo": 446,
+        "hi": 570
+       },
+       {
+        "effort": "high",
+        "score": 43,
+        "tasks": 301,
+        "lo": 292,
+        "hi": 373
+       },
+       {
+        "effort": "xhigh",
+        "score": 45,
+        "tasks": 196,
+        "lo": 190,
+        "hi": 242
+       },
+       {
+        "effort": "max",
+        "score": 51,
+        "tasks": 81.6,
+        "lo": 79,
+        "hi": 101
+       }
+      ],
+      "gpt-6-luna": [
+       {
+        "effort": "none",
+        "score": 9,
+        "tasks": 796,
+        "lo": 770,
+        "hi": 984
+       },
+       {
+        "effort": "low",
+        "score": 10,
+        "tasks": 13996,
+        "lo": 13545,
+        "hi": 17303
+       },
+       {
+        "effort": "medium",
+        "score": 18,
+        "tasks": 1708,
+        "lo": 1653,
+        "hi": 2111
+       },
+       {
+        "effort": "high",
+        "score": 21,
+        "tasks": 928,
+        "lo": 898,
+        "hi": 1147
+       },
+       {
+        "effort": "xhigh",
+        "score": 23,
+        "tasks": 560,
+        "lo": 542,
+        "hi": 692
+       },
+       {
+        "effort": "max",
+        "score": 28,
+        "tasks": 392,
+        "lo": 379,
+        "hi": 484
+       }
+      ]
+     }
+    },
+    "session": {
+     "kind": "extrapolated",
+     "basedOn": "ChatGPT Pro 100",
+     "basedOnWindow": "weekly",
+     "ratio": 0.2,
+     "source": "limitwatch",
+     "shape": [
+      "session",
+      "weekly"
+     ],
+     "assumption": "This assumes both meters capture the same share of usage.",
+     "points": {
+      "gpt-6-3-astra": [
+       {
+        "effort": "low",
+        "score": 43,
+        "tasks": 213,
+        "lo": 206,
+        "hi": 264
+       },
+       {
+        "effort": "medium",
+        "score": 57,
+        "tasks": 82.4,
+        "lo": 79.7,
+        "hi": 102
+       },
+       {
+        "effort": "high",
+        "score": 61,
+        "tasks": 42.7,
+        "lo": 41.3,
+        "hi": 52.7
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 30.4,
+        "lo": 29.4,
+        "hi": 37.5
+       },
+       {
+        "effort": "max",
+        "score": 64,
+        "tasks": 13.6,
+        "lo": 13.1,
+        "hi": 16.8
+       },
+       {
+        "effort": "persistent",
+        "score": 63,
+        "tasks": 4.5,
+        "lo": 4.3,
+        "hi": 5.5
+       }
+      ],
+      "gpt-6-2-astra": [
+       {
+        "effort": "low",
+        "score": 46,
+        "tasks": 42,
+        "lo": 40.7,
+        "hi": 51.9
+       },
+       {
+        "effort": "medium",
+        "score": 57,
+        "tasks": 17.1,
+        "lo": 16.6,
+        "hi": 21.2
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 13.4,
+        "lo": 13,
+        "hi": 16.6
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 11,
+        "lo": 10.6,
+        "hi": 13.6
+       },
+       {
+        "effort": "max",
+        "score": 62,
+        "tasks": 6.9,
+        "lo": 6.7,
+        "hi": 8.6
+       }
+      ],
+      "gpt-6-2-sol": [
+       {
+        "effort": "low",
+        "score": 41,
+        "tasks": 154,
+        "lo": 149,
+        "hi": 190
+       },
+       {
+        "effort": "medium",
+        "score": 52,
+        "tasks": 67.6,
+        "lo": 65.4,
+        "hi": 83.6
+       },
+       {
+        "effort": "high",
+        "score": 55,
+        "tasks": 49.5,
+        "lo": 47.9,
+        "hi": 61.2
+       },
+       {
+        "effort": "xhigh",
+        "score": 56,
+        "tasks": 42.7,
+        "lo": 41.3,
+        "hi": 52.7
+       },
+       {
+        "effort": "max",
+        "score": 57,
+        "tasks": 27.5,
+        "lo": 26.6,
+        "hi": 33.9
+       }
+      ],
+      "gpt-6-1-terra": [
+       {
+        "effort": "none",
+        "score": 30,
+        "tasks": 121,
+        "lo": 117,
+        "hi": 149
+       },
+       {
+        "effort": "low",
+        "score": 29,
+        "tasks": 389,
+        "lo": 376,
+        "hi": 481
+       },
+       {
+        "effort": "medium",
+        "score": 38,
+        "tasks": 163,
+        "lo": 158,
+        "hi": 202
+       },
+       {
+        "effort": "high",
+        "score": 43,
+        "tasks": 107,
+        "lo": 103,
+        "hi": 132
+       },
+       {
+        "effort": "xhigh",
+        "score": 45,
+        "tasks": 69.3,
+        "lo": 67.1,
+        "hi": 85.7
+       },
+       {
+        "effort": "max",
+        "score": 51,
+        "tasks": 28.9,
+        "lo": 28,
+        "hi": 35.7
+       }
+      ],
+      "gpt-6-luna": [
+       {
+        "effort": "none",
+        "score": 9,
+        "tasks": 281,
+        "lo": 272,
+        "hi": 348
+       },
+       {
+        "effort": "low",
+        "score": 10,
+        "tasks": 4951,
+        "lo": 4792,
+        "hi": 6121
+       },
+       {
+        "effort": "medium",
+        "score": 18,
+        "tasks": 604,
+        "lo": 585,
+        "hi": 747
+       },
+       {
+        "effort": "high",
+        "score": 21,
+        "tasks": 328,
+        "lo": 318,
+        "hi": 406
+       },
+       {
+        "effort": "xhigh",
+        "score": 23,
+        "tasks": 198,
+        "lo": 192,
+        "hi": 245
+       },
+       {
+        "effort": "max",
+        "score": 28,
+        "tasks": 139,
+        "lo": 134,
+        "hi": 171
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "chatgpt-pro-100",
+   "company": "openai",
+   "name": "ChatGPT Pro 100",
+   "price": 100,
+   "tier": 100,
+   "source": "openai-pro",
+   "noSession": "No 5-hour limit on Pro",
+   "notOnPlan": {},
+   "caps": {},
+   "windows": {
+    "weekly": {
+     "kind": "measured",
+     "points": {
+      "gpt-6-3-astra": [
+       {
+        "effort": "low",
+        "score": 43,
+        "tasks": 3014,
+        "lo": 2917,
+        "hi": 3727
+       },
+       {
+        "effort": "medium",
+        "score": 57,
+        "tasks": 1164,
+        "lo": 1126,
+        "hi": 1439
+       },
+       {
+        "effort": "high",
+        "score": 61,
+        "tasks": 603,
+        "lo": 583,
+        "hi": 745
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 429,
+        "lo": 415,
+        "hi": 530
+       },
+       {
+        "effort": "max",
+        "score": 64,
+        "tasks": 192,
+        "lo": 186,
+        "hi": 237
+       },
+       {
+        "effort": "persistent",
+        "score": 63,
+        "tasks": 63.4,
+        "lo": 61.4,
+        "hi": 78.4
+       }
+      ],
+      "gpt-6-2-astra": [
+       {
+        "effort": "low",
+        "score": 46,
+        "tasks": 594,
+        "lo": 575,
+        "hi": 734
+       },
+       {
+        "effort": "medium",
+        "score": 57,
+        "tasks": 242,
+        "lo": 234,
+        "hi": 299
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 189,
+        "lo": 183,
+        "hi": 234
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 156,
+        "lo": 150,
+        "hi": 192
+       },
+       {
+        "effort": "max",
+        "score": 62,
+        "tasks": 98,
+        "lo": 94.8,
+        "hi": 121
+       }
+      ],
+      "gpt-6-2-sol": [
+       {
+        "effort": "low",
+        "score": 41,
+        "tasks": 2177,
+        "lo": 2107,
+        "hi": 2692
+       },
+       {
+        "effort": "medium",
+        "score": 52,
+        "tasks": 956,
+        "lo": 925,
+        "hi": 1182
+       },
+       {
+        "effort": "high",
+        "score": 55,
+        "tasks": 700,
+        "lo": 677,
+        "hi": 865
+       },
+       {
+        "effort": "xhigh",
+        "score": 56,
+        "tasks": 603,
+        "lo": 583,
+        "hi": 745
+       },
+       {
+        "effort": "max",
+        "score": 57,
+        "tasks": 388,
+        "lo": 375,
+        "hi": 480
+       }
+      ],
+      "gpt-6-1-terra": [
+       {
+        "effort": "none",
+        "score": 30,
+        "tasks": 1704,
+        "lo": 1649,
+        "hi": 2106
+       },
+       {
+        "effort": "low",
+        "score": 29,
+        "tasks": 5496,
+        "lo": 5319,
+        "hi": 6795
+       },
+       {
+        "effort": "medium",
+        "score": 38,
+        "tasks": 2305,
+        "lo": 2231,
+        "hi": 2850
+       },
+       {
+        "effort": "high",
+        "score": 43,
+        "tasks": 1507,
+        "lo": 1459,
+        "hi": 1863
+       },
+       {
+        "effort": "xhigh",
+        "score": 45,
+        "tasks": 980,
+        "lo": 948,
+        "hi": 1211
+       },
+       {
+        "effort": "max",
+        "score": 51,
+        "tasks": 408,
+        "lo": 395,
+        "hi": 505
+       }
+      ],
+      "gpt-6-luna": [
+       {
+        "effort": "none",
+        "score": 9,
+        "tasks": 3978,
+        "lo": 3850,
+        "hi": 4919
+       },
+       {
+        "effort": "low",
+        "score": 10,
+        "tasks": 69979,
+        "lo": 67723,
+        "hi": 86514
+       },
+       {
+        "effort": "medium",
+        "score": 18,
+        "tasks": 8538,
+        "lo": 8263,
+        "hi": 10555
+       },
+       {
+        "effort": "high",
+        "score": 21,
+        "tasks": 4638,
+        "lo": 4488,
+        "hi": 5733
+       },
+       {
+        "effort": "xhigh",
+        "score": 23,
+        "tasks": 2799,
+        "lo": 2709,
+        "hi": 3461
+       },
+       {
+        "effort": "max",
+        "score": 28,
+        "tasks": 1959,
+        "lo": 1896,
+        "hi": 2422
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "chatgpt-pro-200",
+   "company": "openai",
+   "name": "ChatGPT Pro 200",
+   "price": 200,
+   "tier": 200,
+   "source": "openai-pro",
+   "noSession": "No 5-hour limit on Pro",
+   "notOnPlan": {},
+   "caps": {},
+   "windows": {
+    "weekly": {
+     "kind": "measured",
+     "points": {
+      "gpt-6-3-astra": [
+       {
+        "effort": "low",
+        "score": 43,
+        "tasks": 5517,
+        "lo": 4332,
+        "hi": 6335
+       },
+       {
+        "effort": "medium",
+        "score": 57,
+        "tasks": 2130,
+        "lo": 1673,
+        "hi": 2446
+       },
+       {
+        "effort": "high",
+        "score": 61,
+        "tasks": 1103,
+        "lo": 866,
+        "hi": 1267
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 785,
+        "lo": 617,
+        "hi": 902
+       },
+       {
+        "effort": "max",
+        "score": 64,
+        "tasks": 351,
+        "lo": 276,
+        "hi": 403
+       },
+       {
+        "effort": "persistent",
+        "score": 63,
+        "tasks": 116,
+        "lo": 91.2,
+        "hi": 133
+       }
+      ],
+      "gpt-6-2-astra": [
+       {
+        "effort": "low",
+        "score": 46,
+        "tasks": 1087,
+        "lo": 853,
+        "hi": 1248
+       },
+       {
+        "effort": "medium",
+        "score": 57,
+        "tasks": 443,
+        "lo": 348,
+        "hi": 508
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 346,
+        "lo": 272,
+        "hi": 398
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 285,
+        "lo": 223,
+        "hi": 327
+       },
+       {
+        "effort": "max",
+        "score": 62,
+        "tasks": 179,
+        "lo": 141,
+        "hi": 206
+       }
+      ],
+      "gpt-6-2-sol": [
+       {
+        "effort": "low",
+        "score": 41,
+        "tasks": 3985,
+        "lo": 3129,
+        "hi": 4575
+       },
+       {
+        "effort": "medium",
+        "score": 52,
+        "tasks": 1749,
+        "lo": 1374,
+        "hi": 2009
+       },
+       {
+        "effort": "high",
+        "score": 55,
+        "tasks": 1281,
+        "lo": 1006,
+        "hi": 1471
+       },
+       {
+        "effort": "xhigh",
+        "score": 56,
+        "tasks": 1103,
+        "lo": 866,
+        "hi": 1267
+       },
+       {
+        "effort": "max",
+        "score": 57,
+        "tasks": 710,
+        "lo": 558,
+        "hi": 815
+       }
+      ],
+      "gpt-6-1-terra": [
+       {
+        "effort": "none",
+        "score": 30,
+        "tasks": 3118,
+        "lo": 2449,
+        "hi": 3581
+       },
+       {
+        "effort": "low",
+        "score": 29,
+        "tasks": 10059,
+        "lo": 7899,
+        "hi": 11550
+       },
+       {
+        "effort": "medium",
+        "score": 38,
+        "tasks": 4219,
+        "lo": 3313,
+        "hi": 4844
+       },
+       {
+        "effort": "high",
+        "score": 43,
+        "tasks": 2759,
+        "lo": 2166,
+        "hi": 3167
+       },
+       {
+        "effort": "xhigh",
+        "score": 45,
+        "tasks": 1793,
+        "lo": 1408,
+        "hi": 2059
+       },
+       {
+        "effort": "max",
+        "score": 51,
+        "tasks": 747,
+        "lo": 587,
+        "hi": 858
+       }
+      ],
+      "gpt-6-luna": [
+       {
+        "effort": "none",
+        "score": 9,
+        "tasks": 7281,
+        "lo": 5718,
+        "hi": 8361
+       },
+       {
+        "effort": "low",
+        "score": 10,
+        "tasks": 128073,
+        "lo": 100570,
+        "hi": 147061
+       },
+       {
+        "effort": "medium",
+        "score": 18,
+        "tasks": 15625,
+        "lo": 12270,
+        "hi": 17942
+       },
+       {
+        "effort": "high",
+        "score": 21,
+        "tasks": 8488,
+        "lo": 6665,
+        "hi": 9746
+       },
+       {
+        "effort": "xhigh",
+        "score": 23,
+        "tasks": 5123,
+        "lo": 4023,
+        "hi": 5882
+       },
+       {
+        "effort": "max",
+        "score": 28,
+        "tasks": 3586,
+        "lo": 2816,
+        "hi": 4118
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "google-pro",
+   "company": "google",
+   "name": "Google AI Pro",
+   "price": 19.99,
+   "tier": 20,
+   "source": "google-plans",
+   "noSession": null,
+   "notOnPlan": {
+    "gemini-4-carbon": "Ultra only",
+    "gemini-4-argon": "Ultra only"
+   },
+   "caps": {},
+   "windows": {
+    "weekly": {
+     "kind": "measured",
+     "points": {
+      "gemini-4-neon": [
+       {
+        "effort": "low",
+        "score": 44,
+        "tasks": 115,
+        "lo": 45.9,
+        "hi": 136
+       },
+       {
+        "effort": "medium",
+        "score": 55,
+        "tasks": 53.2,
+        "lo": 21.3,
+        "hi": 62.8
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 27,
+        "lo": 10.8,
+        "hi": 31.9
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 15.7,
+        "lo": 6.3,
+        "hi": 18.5
+       }
+      ],
+      "gemini-4-hydrogen": [
+       {
+        "effort": "low",
+        "score": 27,
+        "tasks": 273,
+        "lo": 109,
+        "hi": 323
+       },
+       {
+        "effort": "medium",
+        "score": 41,
+        "tasks": 126,
+        "lo": 50.5,
+        "hi": 149
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 54,
+        "lo": 21.6,
+        "hi": 63.8
+       },
+       {
+        "effort": "xhigh",
+        "score": 54,
+        "tasks": 32,
+        "lo": 12.8,
+        "hi": 37.8
+       }
+      ]
+     }
+    },
+    "session": {
+     "kind": "measured",
+     "points": {
+      "gemini-4-neon": [
+       {
+        "effort": "low",
+        "score": 44,
+        "tasks": 29.6,
+        "lo": 16.9,
+        "hi": 33.5
+       },
+       {
+        "effort": "medium",
+        "score": 55,
+        "tasks": 13.7,
+        "lo": 7.8,
+        "hi": 15.5
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 7,
+        "lo": 4,
+        "hi": 7.9
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 4,
+        "lo": 2.3,
+        "hi": 4.6
+       }
+      ],
+      "gemini-4-hydrogen": [
+       {
+        "effort": "low",
+        "score": 27,
+        "tasks": 70.5,
+        "lo": 40.2,
+        "hi": 79.8
+       },
+       {
+        "effort": "medium",
+        "score": 41,
+        "tasks": 32.6,
+        "lo": 18.6,
+        "hi": 36.9
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 13.9,
+        "lo": 7.9,
+        "hi": 15.8
+       },
+       {
+        "effort": "xhigh",
+        "score": 54,
+        "tasks": 8.3,
+        "lo": 4.7,
+        "hi": 9.3
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "google-ultra-5x",
+   "company": "google",
+   "name": "Google AI Ultra 5x",
+   "price": 99.99,
+   "tier": 100,
+   "source": "google-plans",
+   "noSession": null,
+   "notOnPlan": {},
+   "caps": {},
+   "windows": {
+    "weekly": {
+     "kind": "extrapolated",
+     "basedOn": "Google AI Pro",
+     "basedOnWindow": "weekly",
+     "ratio": 5,
+     "source": "google-plans",
+     "points": {
+      "gemini-4-carbon": [
+       {
+        "effort": "low",
+        "score": 54,
+        "tasks": 70.3,
+        "lo": 28.1,
+        "hi": 83
+       },
+       {
+        "effort": "medium",
+        "score": 58,
+        "tasks": 76.7,
+        "lo": 30.7,
+        "hi": 90.5
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 65.1,
+        "lo": 26,
+        "hi": 76.9
+       }
+      ],
+      "gemini-4-neon": [
+       {
+        "effort": "low",
+        "score": 44,
+        "tasks": 574,
+        "lo": 230,
+        "hi": 678
+       },
+       {
+        "effort": "medium",
+        "score": 55,
+        "tasks": 266,
+        "lo": 106,
+        "hi": 314
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 135,
+        "lo": 54,
+        "hi": 160
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 78.4,
+        "lo": 31.4,
+        "hi": 92.7
+       }
+      ],
+      "gemini-4-argon": [
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 58.5,
+        "lo": 23.4,
+        "hi": 69.1
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 71.6,
+        "lo": 28.6,
+        "hi": 84.5
+       }
+      ],
+      "gemini-4-hydrogen": [
+       {
+        "effort": "low",
+        "score": 27,
+        "tasks": 1365,
+        "lo": 546,
+        "hi": 1613
+       },
+       {
+        "effort": "medium",
+        "score": 41,
+        "tasks": 631,
+        "lo": 253,
+        "hi": 746
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 270,
+        "lo": 108,
+        "hi": 319
+       },
+       {
+        "effort": "xhigh",
+        "score": 54,
+        "tasks": 160,
+        "lo": 63.9,
+        "hi": 189
+       }
+      ]
+     }
+    },
+    "session": {
+     "kind": "extrapolated",
+     "basedOn": "Google AI Pro",
+     "basedOnWindow": "session",
+     "ratio": 5,
+     "source": "google-plans",
+     "points": {
+      "gemini-4-carbon": [
+       {
+        "effort": "low",
+        "score": 54,
+        "tasks": 18.1,
+        "lo": 10.3,
+        "hi": 20.5
+       },
+       {
+        "effort": "medium",
+        "score": 58,
+        "tasks": 19.8,
+        "lo": 11.3,
+        "hi": 22.4
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 16.8,
+        "lo": 9.6,
+        "hi": 19
+       }
+      ],
+      "gemini-4-neon": [
+       {
+        "effort": "low",
+        "score": 44,
+        "tasks": 148,
+        "lo": 84.4,
+        "hi": 168
+       },
+       {
+        "effort": "medium",
+        "score": 55,
+        "tasks": 68.6,
+        "lo": 39.1,
+        "hi": 77.7
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 34.9,
+        "lo": 19.9,
+        "hi": 39.5
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 20.2,
+        "lo": 11.5,
+        "hi": 22.9
+       }
+      ],
+      "gemini-4-argon": [
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 15.1,
+        "lo": 8.6,
+        "hi": 17.1
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 18.5,
+        "lo": 10.5,
+        "hi": 20.9
+       }
+      ],
+      "gemini-4-hydrogen": [
+       {
+        "effort": "low",
+        "score": 27,
+        "tasks": 352,
+        "lo": 201,
+        "hi": 399
+       },
+       {
+        "effort": "medium",
+        "score": 41,
+        "tasks": 163,
+        "lo": 92.9,
+        "hi": 184
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 69.7,
+        "lo": 39.7,
+        "hi": 78.9
+       },
+       {
+        "effort": "xhigh",
+        "score": 54,
+        "tasks": 41.2,
+        "lo": 23.5,
+        "hi": 46.7
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "google-ultra-20x",
+   "company": "google",
+   "name": "Google AI Ultra 20x",
+   "price": 199.99,
+   "tier": 200,
+   "source": "google-plans",
+   "noSession": null,
+   "notOnPlan": {},
+   "caps": {},
+   "windows": {
+    "weekly": {
+     "kind": "extrapolated",
+     "basedOn": "Google AI Pro",
+     "basedOnWindow": "weekly",
+     "ratio": 20,
+     "source": "google-plans",
+     "points": {
+      "gemini-4-carbon": [
+       {
+        "effort": "low",
+        "score": 54,
+        "tasks": 281,
+        "lo": 112,
+        "hi": 332
+       },
+       {
+        "effort": "medium",
+        "score": 58,
+        "tasks": 307,
+        "lo": 123,
+        "hi": 362
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 260,
+        "lo": 104,
+        "hi": 308
+       }
+      ],
+      "gemini-4-neon": [
+       {
+        "effort": "low",
+        "score": 44,
+        "tasks": 2296,
+        "lo": 918,
+        "hi": 2712
+       },
+       {
+        "effort": "medium",
+        "score": 55,
+        "tasks": 1063,
+        "lo": 425,
+        "hi": 1256
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 540,
+        "lo": 216,
+        "hi": 638
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 314,
+        "lo": 125,
+        "hi": 371
+       }
+      ],
+      "gemini-4-argon": [
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 234,
+        "lo": 93.7,
+        "hi": 277
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 286,
+        "lo": 114,
+        "hi": 338
+       }
+      ],
+      "gemini-4-hydrogen": [
+       {
+        "effort": "low",
+        "score": 27,
+        "tasks": 5461,
+        "lo": 2184,
+        "hi": 6451
+       },
+       {
+        "effort": "medium",
+        "score": 41,
+        "tasks": 2526,
+        "lo": 1010,
+        "hi": 2984
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 1081,
+        "lo": 432,
+        "hi": 1276
+       },
+       {
+        "effort": "xhigh",
+        "score": 54,
+        "tasks": 639,
+        "lo": 256,
+        "hi": 755
+       }
+      ]
+     }
+    },
+    "session": {
+     "kind": "extrapolated",
+     "basedOn": "Google AI Pro",
+     "basedOnWindow": "session",
+     "ratio": 20,
+     "source": "google-plans",
+     "points": {
+      "gemini-4-carbon": [
+       {
+        "effort": "low",
+        "score": 54,
+        "tasks": 72.5,
+        "lo": 41.3,
+        "hi": 82.1
+       },
+       {
+        "effort": "medium",
+        "score": 58,
+        "tasks": 79.1,
+        "lo": 45.1,
+        "hi": 89.6
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 67.2,
+        "lo": 38.3,
+        "hi": 76.1
+       }
+      ],
+      "gemini-4-neon": [
+       {
+        "effort": "low",
+        "score": 44,
+        "tasks": 593,
+        "lo": 338,
+        "hi": 671
+       },
+       {
+        "effort": "medium",
+        "score": 55,
+        "tasks": 274,
+        "lo": 156,
+        "hi": 311
+       },
+       {
+        "effort": "high",
+        "score": 60,
+        "tasks": 139,
+        "lo": 79.5,
+        "hi": 158
+       },
+       {
+        "effort": "xhigh",
+        "score": 62,
+        "tasks": 81,
+        "lo": 46.1,
+        "hi": 91.6
+       }
+      ],
+      "gemini-4-argon": [
+       {
+        "effort": "medium",
+        "score": 48,
+        "tasks": 60.4,
+        "lo": 34.4,
+        "hi": 68.4
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 73.9,
+        "lo": 42.1,
+        "hi": 83.6
+       }
+      ],
+      "gemini-4-hydrogen": [
+       {
+        "effort": "low",
+        "score": 27,
+        "tasks": 1409,
+        "lo": 803,
+        "hi": 1595
+       },
+       {
+        "effort": "medium",
+        "score": 41,
+        "tasks": 652,
+        "lo": 372,
+        "hi": 738
+       },
+       {
+        "effort": "high",
+        "score": 51,
+        "tasks": 279,
+        "lo": 159,
+        "hi": 316
+       },
+       {
+        "effort": "xhigh",
+        "score": 54,
+        "tasks": 165,
+        "lo": 94.1,
+        "hi": 187
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "sources": {
+  "openai-work": {
+   "url": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex",
+   "title": "OpenAI · ChatGPT Work and Codex",
+   "checked": "2026-12-12"
+  },
+  "claude-max": {
+   "url": "https://support.claude.com/en/articles/11014257-about-claude-s-max-plan-usage",
+   "title": "Anthropic: About Claude's Max plan usage",
+   "checked": "2026-12-11"
+  },
+  "claude-pricing": {
+   "url": "https://claude.com/pricing",
+   "title": "Anthropic: Claude pricing",
+   "checked": "2026-12-11"
+  },
+  "claude-fable": {
+   "url": "https://support.claude.com/en/articles/17506494-claude-fable-5-2",
+   "title": "Anthropic: Claude Fable 5.2",
+   "checked": "2026-12-11"
+  },
+  "openai-pro": {
+   "url": "https://help.openai.com/en/articles/9793128",
+   "title": "OpenAI: About ChatGPT Pro tiers",
+   "checked": "2026-12-12"
+  },
+  "limitwatch": {
+   "url": "https://getlimitwatch.com/vendors/openai",
+   "title": "LimitWatch: OpenAI plan limits (Pro 100 Codex = 5x Plus)",
+   "checked": "2026-12-11"
+  },
+  "google-plans": {
+   "url": "https://www.antigravity.google/blog/changes-to-antigravity-plans",
+   "title": "Google: Changes to Antigravity plans",
+   "checked": "2026-12-12"
+  }
+ },
+ "omitted": [
+  {
+   "name": "ChatGPT Pro 500",
+   "why": "OpenAI publishes no ratio to the other Pro tiers",
+   "source": "openai-pro"
+  }
+ ]
+}

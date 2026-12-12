@@ -1,0 +1,2739 @@
+{
+ "fetched": "2026-12-12",
+ "source": "https://artificialanalysis.ai/",
+ "intelligenceIndexVersion": 5,
+ "models": [
+  {
+   "slug": "claude-4-5-haiku-reasoning",
+   "name": "Claude 4.5 Haiku (Reasoning)",
+   "model": "Claude 4.5 Haiku",
+   "effort": null,
+   "creator": "Anthropic",
+   "released": "2025-10-15",
+   "score": 7,
+   "costPerTask": 0.53,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cacheHit": 0.1,
+    "cacheWrite": 1.25
+   }
+  },
+  {
+   "slug": "claude-fable-5-1",
+   "name": "Claude Fable 5.1 (Max, Default Fallback)",
+   "model": "Claude Fable 5.1",
+   "effort": "max",
+   "creator": "Anthropic",
+   "released": "2026-09-01",
+   "score": 49,
+   "costPerTask": 12.99,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 0.25,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "claude-fable-5-1-high",
+   "name": "Claude Fable 5.1 (High, Default Fallback)",
+   "model": "Claude Fable 5.1",
+   "effort": "high",
+   "creator": "Anthropic",
+   "released": "2026-09-01",
+   "score": 47,
+   "costPerTask": 7.54,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 0.25,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "claude-fable-5-1-low",
+   "name": "Claude Fable 5.1 (Low, Default Fallback)",
+   "model": "Claude Fable 5.1",
+   "effort": "low",
+   "creator": "Anthropic",
+   "released": "2026-09-01",
+   "score": 39,
+   "costPerTask": 4.47,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 0.25,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "claude-fable-5-1-medium",
+   "name": "Claude Fable 5.1 (Medium, Default Fallback)",
+   "model": "Claude Fable 5.1",
+   "effort": "medium",
+   "creator": "Anthropic",
+   "released": "2026-09-01",
+   "score": 43,
+   "costPerTask": 5.56,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 0.25,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "claude-fable-5-1-xhigh",
+   "name": "Claude Fable 5.1 (Xhigh, Default Fallback)",
+   "model": "Claude Fable 5.1",
+   "effort": "xhigh",
+   "creator": "Anthropic",
+   "released": "2026-09-01",
+   "score": 50,
+   "costPerTask": 10.85,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 0.25,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "claude-fable-5-2",
+   "name": "Claude Fable 5.2 (Max, Default Fallback)",
+   "model": "Claude Fable 5.2",
+   "effort": "max",
+   "creator": "Anthropic",
+   "released": "2026-11-09",
+   "score": 65,
+   "costPerTask": 26.54,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.2,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "claude-fable-5-2-high",
+   "name": "Claude Fable 5.2 (High, Default Fallback)",
+   "model": "Claude Fable 5.2",
+   "effort": "high",
+   "creator": "Anthropic",
+   "released": "2026-11-09",
+   "score": 62,
+   "costPerTask": 9.08,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.2,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "claude-fable-5-2-low",
+   "name": "Claude Fable 5.2 (Low, Default Fallback)",
+   "model": "Claude Fable 5.2",
+   "effort": "low",
+   "creator": "Anthropic",
+   "released": "2026-11-09",
+   "score": 54,
+   "costPerTask": 3.1,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.2,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "claude-fable-5-2-medium",
+   "name": "Claude Fable 5.2 (Medium, Default Fallback)",
+   "model": "Claude Fable 5.2",
+   "effort": "medium",
+   "creator": "Anthropic",
+   "released": "2026-11-09",
+   "score": 56,
+   "costPerTask": 3.8,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.2,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "claude-fable-5-2-xhigh",
+   "name": "Claude Fable 5.2 (Xhigh, Default Fallback)",
+   "model": "Claude Fable 5.2",
+   "effort": "xhigh",
+   "creator": "Anthropic",
+   "released": "2026-11-09",
+   "score": 62,
+   "costPerTask": 14.83,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.2,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "claude-haiku-5-5",
+   "name": "Claude Haiku 5.5 (Max)",
+   "model": "Claude Haiku 5.5",
+   "effort": "max",
+   "creator": "Anthropic",
+   "released": "2026-10-07",
+   "score": 37,
+   "costPerTask": 1.87,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "claude-haiku-5-5-high",
+   "name": "Claude Haiku 5.5 (High)",
+   "model": "Claude Haiku 5.5",
+   "effort": "high",
+   "creator": "Anthropic",
+   "released": "2026-10-07",
+   "score": 30,
+   "costPerTask": 0.66,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "claude-haiku-5-5-low",
+   "name": "Claude Haiku 5.5 (Low)",
+   "model": "Claude Haiku 5.5",
+   "effort": "low",
+   "creator": "Anthropic",
+   "released": "2026-10-07",
+   "score": 19,
+   "costPerTask": 0.12,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "claude-haiku-5-5-medium",
+   "name": "Claude Haiku 5.5 (Medium)",
+   "model": "Claude Haiku 5.5",
+   "effort": "medium",
+   "creator": "Anthropic",
+   "released": "2026-10-07",
+   "score": 25,
+   "costPerTask": 0.34,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "claude-haiku-5-5-xhigh",
+   "name": "Claude Haiku 5.5 (Xhigh)",
+   "model": "Claude Haiku 5.5",
+   "effort": "xhigh",
+   "creator": "Anthropic",
+   "released": "2026-10-07",
+   "score": 35,
+   "costPerTask": 1.09,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "claude-opus-5",
+   "name": "Claude Opus 5 (Max)",
+   "model": "Claude Opus 5",
+   "effort": "max",
+   "creator": "Anthropic",
+   "released": "2026-07-24",
+   "score": 44,
+   "costPerTask": 11.82,
+   "price": {
+    "input": 5,
+    "output": 25,
+    "cacheHit": 0.5,
+    "cacheWrite": 6.25
+   }
+  },
+  {
+   "slug": "claude-opus-5-5",
+   "name": "Claude Opus 5.5 (Max, Default Fallback)",
+   "model": "Claude Opus 5.5",
+   "effort": "max",
+   "creator": "Anthropic",
+   "released": "2026-09-22",
+   "score": 59,
+   "costPerTask": 10.04,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": 5
+   }
+  },
+  {
+   "slug": "claude-opus-5-5-high",
+   "name": "Claude Opus 5.5 (High, Default Fallback)",
+   "model": "Claude Opus 5.5",
+   "effort": "high",
+   "creator": "Anthropic",
+   "released": "2026-09-22",
+   "score": 52,
+   "costPerTask": 3.46,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": 5
+   }
+  },
+  {
+   "slug": "claude-opus-5-5-low",
+   "name": "Claude Opus 5.5 (Low, Default Fallback)",
+   "model": "Claude Opus 5.5",
+   "effort": "low",
+   "creator": "Anthropic",
+   "released": "2026-09-22",
+   "score": 35,
+   "costPerTask": 0.98,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": 5
+   }
+  },
+  {
+   "slug": "claude-opus-5-5-medium",
+   "name": "Claude Opus 5.5 (Medium, Default Fallback)",
+   "model": "Claude Opus 5.5",
+   "effort": "medium",
+   "creator": "Anthropic",
+   "released": "2026-09-22",
+   "score": 48,
+   "costPerTask": 2.45,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": 5
+   }
+  },
+  {
+   "slug": "claude-opus-5-5-xhigh",
+   "name": "Claude Opus 5.5 (Xhigh, Default Fallback)",
+   "model": "Claude Opus 5.5",
+   "effort": "xhigh",
+   "creator": "Anthropic",
+   "released": "2026-09-22",
+   "score": 58,
+   "costPerTask": 6.05,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": 5
+   }
+  },
+  {
+   "slug": "claude-sonnet-5-5",
+   "name": "Claude Sonnet 5.5 (Max, Default Fallback)",
+   "model": "Claude Sonnet 5.5",
+   "effort": "max",
+   "creator": "Anthropic",
+   "released": "2026-09-28",
+   "score": 55,
+   "costPerTask": 10.02,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "claude-sonnet-5-5-high",
+   "name": "Claude Sonnet 5.5 (High, Default Fallback)",
+   "model": "Claude Sonnet 5.5",
+   "effort": "high",
+   "creator": "Anthropic",
+   "released": "2026-09-28",
+   "score": 41,
+   "costPerTask": 1.64,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "claude-sonnet-5-5-low",
+   "name": "Claude Sonnet 5.5 (Low, Default Fallback)",
+   "model": "Claude Sonnet 5.5",
+   "effort": "low",
+   "creator": "Anthropic",
+   "released": "2026-09-28",
+   "score": 26,
+   "costPerTask": 0.51,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "claude-sonnet-5-5-medium",
+   "name": "Claude Sonnet 5.5 (Medium, Default Fallback)",
+   "model": "Claude Sonnet 5.5",
+   "effort": "medium",
+   "creator": "Anthropic",
+   "released": "2026-09-28",
+   "score": 31,
+   "costPerTask": 0.78,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "claude-sonnet-5-5-xhigh",
+   "name": "Claude Sonnet 5.5 (Xhigh, Default Fallback)",
+   "model": "Claude Sonnet 5.5",
+   "effort": "xhigh",
+   "creator": "Anthropic",
+   "released": "2026-09-28",
+   "score": 50,
+   "costPerTask": 4.09,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gemini-3-1-flash-lite-preview",
+   "name": "Gemini 3.1 Flash-Lite",
+   "model": "Gemini 3.1 Flash-Lite",
+   "effort": null,
+   "creator": "Google",
+   "released": "2026-03-03",
+   "score": 6,
+   "costPerTask": 0.21,
+   "price": {
+    "input": 0.25,
+    "output": 1.5,
+    "cacheHit": 0.025,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gemini-3-5-flash-lite",
+   "name": "Gemini 3.5 Flash-Lite",
+   "model": "Gemini 3.5 Flash-Lite",
+   "effort": null,
+   "creator": "Google",
+   "released": "2026-07-21",
+   "score": 12,
+   "costPerTask": 0.69,
+   "price": {
+    "input": 0.3,
+    "output": 2.5,
+    "cacheHit": 0.03,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gemini-3-8-flash",
+   "name": "Gemini 3.8 Flash (High)",
+   "model": "Gemini 3.8 Flash",
+   "effort": "high",
+   "creator": "Google",
+   "released": "2026-09-02",
+   "score": 31,
+   "costPerTask": 3.02,
+   "price": {
+    "input": 0.75,
+    "output": 3.75,
+    "cacheHit": 0.075,
+    "cacheWrite": 0.75
+   }
+  },
+  {
+   "slug": "gemini-3-8-flash-medium",
+   "name": "Gemini 3.8 Flash (Medium)",
+   "model": "Gemini 3.8 Flash",
+   "effort": "medium",
+   "creator": "Google",
+   "released": "2026-09-02",
+   "score": 30,
+   "costPerTask": 2.61,
+   "price": {
+    "input": 0.75,
+    "output": 3.75,
+    "cacheHit": 0.075,
+    "cacheWrite": 0.75
+   }
+  },
+  {
+   "slug": "gemini-4-argon",
+   "name": "Gemini 4 Argon (High)",
+   "model": "Gemini 4 Argon",
+   "effort": "high",
+   "creator": "Google",
+   "released": "2026-09-30",
+   "score": 51,
+   "costPerTask": 7.06,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gemini-4-argon-medium",
+   "name": "Gemini 4 Argon (Medium)",
+   "model": "Gemini 4 Argon",
+   "effort": "medium",
+   "creator": "Google",
+   "released": "2026-09-30",
+   "score": 48,
+   "costPerTask": 8.63,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gemini-4-carbon",
+   "name": "Gemini 4 Carbon (High)",
+   "model": "Gemini 4 Carbon",
+   "effort": "high",
+   "creator": "Google",
+   "released": "2026-10-28",
+   "score": 60,
+   "costPerTask": 7.76,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": 4
+   }
+  },
+  {
+   "slug": "gemini-4-carbon-low",
+   "name": "Gemini 4 Carbon (Low)",
+   "model": "Gemini 4 Carbon",
+   "effort": "low",
+   "creator": "Google",
+   "released": "2026-10-28",
+   "score": 54,
+   "costPerTask": 7.19,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": 4
+   }
+  },
+  {
+   "slug": "gemini-4-carbon-medium",
+   "name": "Gemini 4 Carbon (Medium)",
+   "model": "Gemini 4 Carbon",
+   "effort": "medium",
+   "creator": "Google",
+   "released": "2026-10-28",
+   "score": 58,
+   "costPerTask": 6.59,
+   "price": {
+    "input": 4,
+    "output": 20,
+    "cacheHit": 0.2,
+    "cacheWrite": 4
+   }
+  },
+  {
+   "slug": "gemini-4-hydrogen",
+   "name": "Gemini 4 Hydrogen (Xhigh)",
+   "model": "Gemini 4 Hydrogen",
+   "effort": "xhigh",
+   "creator": "Google",
+   "released": "2026-11-12",
+   "score": 54,
+   "costPerTask": 3.16,
+   "price": {
+    "input": 1.5,
+    "output": 7.5,
+    "cacheHit": 0.075,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gemini-4-hydrogen-high",
+   "name": "Gemini 4 Hydrogen (High)",
+   "model": "Gemini 4 Hydrogen",
+   "effort": "high",
+   "creator": "Google",
+   "released": "2026-11-12",
+   "score": 51,
+   "costPerTask": 1.87,
+   "price": {
+    "input": 1.5,
+    "output": 7.5,
+    "cacheHit": 0.075,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gemini-4-hydrogen-low",
+   "name": "Gemini 4 Hydrogen (Low)",
+   "model": "Gemini 4 Hydrogen",
+   "effort": "low",
+   "creator": "Google",
+   "released": "2026-11-12",
+   "score": 27,
+   "costPerTask": 0.37,
+   "price": {
+    "input": 1.5,
+    "output": 7.5,
+    "cacheHit": 0.075,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gemini-4-hydrogen-medium",
+   "name": "Gemini 4 Hydrogen (Medium)",
+   "model": "Gemini 4 Hydrogen",
+   "effort": "medium",
+   "creator": "Google",
+   "released": "2026-11-12",
+   "score": 41,
+   "costPerTask": 0.8,
+   "price": {
+    "input": 1.5,
+    "output": 7.5,
+    "cacheHit": 0.075,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gemini-4-neon",
+   "name": "Gemini 4 Neon (Xhigh)",
+   "model": "Gemini 4 Neon",
+   "effort": "xhigh",
+   "creator": "Google",
+   "released": "2026-11-18",
+   "score": 62,
+   "costPerTask": 6.44,
+   "price": {
+    "input": 3,
+    "output": 15,
+    "cacheHit": 0.15,
+    "cacheWrite": 3
+   }
+  },
+  {
+   "slug": "gemini-4-neon-high",
+   "name": "Gemini 4 Neon (High)",
+   "model": "Gemini 4 Neon",
+   "effort": "high",
+   "creator": "Google",
+   "released": "2026-11-18",
+   "score": 60,
+   "costPerTask": 3.74,
+   "price": {
+    "input": 3,
+    "output": 15,
+    "cacheHit": 0.15,
+    "cacheWrite": 3
+   }
+  },
+  {
+   "slug": "gemini-4-neon-low",
+   "name": "Gemini 4 Neon (Low)",
+   "model": "Gemini 4 Neon",
+   "effort": "low",
+   "creator": "Google",
+   "released": "2026-11-18",
+   "score": 44,
+   "costPerTask": 0.88,
+   "price": {
+    "input": 3,
+    "output": 15,
+    "cacheHit": 0.15,
+    "cacheWrite": 3
+   }
+  },
+  {
+   "slug": "gemini-4-neon-medium",
+   "name": "Gemini 4 Neon (Medium)",
+   "model": "Gemini 4 Neon",
+   "effort": "medium",
+   "creator": "Google",
+   "released": "2026-11-18",
+   "score": 55,
+   "costPerTask": 1.9,
+   "price": {
+    "input": 3,
+    "output": 15,
+    "cacheHit": 0.15,
+    "cacheWrite": 3
+   }
+  },
+  {
+   "slug": "gemma-4-26b-a4b",
+   "name": "Gemma 4 26B A4B (Reasoning)",
+   "model": "Gemma 4 26B A4B",
+   "effort": null,
+   "creator": "Google",
+   "released": "2026-04-02",
+   "score": 4,
+   "costPerTask": 0.16,
+   "price": {
+    "input": 0.09,
+    "output": 0.3,
+    "cacheHit": 0.05,
+    "cacheWrite": null
+   }
+  },
+  {
+   "slug": "gpt-5-6-luna",
+   "name": "GPT-5.6 Luna (Max)",
+   "model": "GPT-5.6 Luna",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-07-09",
+   "score": 24,
+   "costPerTask": 0.34,
+   "price": {
+    "input": 0.2,
+    "output": 1.2,
+    "cacheHit": 0.02,
+    "cacheWrite": 0.25
+   }
+  },
+  {
+   "slug": "gpt-5-6-terra",
+   "name": "GPT-5.6 Terra (Max)",
+   "model": "GPT-5.6 Terra",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-07-09",
+   "score": 32,
+   "costPerTask": 3.87,
+   "price": {
+    "input": 2,
+    "output": 12,
+    "cacheHit": 0.2,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-1-sol",
+   "name": "GPT-6.1 Sol (Max)",
+   "model": "GPT-6.1 Sol",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-09-29",
+   "score": 55,
+   "costPerTask": 1.46,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-1-sol-high",
+   "name": "GPT-6.1 Sol (High)",
+   "model": "GPT-6.1 Sol",
+   "effort": "high",
+   "creator": "OpenAI",
+   "released": "2026-09-29",
+   "score": 50,
+   "costPerTask": 0.64,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-1-sol-low",
+   "name": "GPT-6.1 Sol (Low)",
+   "model": "GPT-6.1 Sol",
+   "effort": "low",
+   "creator": "OpenAI",
+   "released": "2026-09-29",
+   "score": 35,
+   "costPerTask": 0.17,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-1-sol-medium",
+   "name": "GPT-6.1 Sol (Medium)",
+   "model": "GPT-6.1 Sol",
+   "effort": "medium",
+   "creator": "OpenAI",
+   "released": "2026-09-29",
+   "score": 46,
+   "costPerTask": 0.38,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-1-sol-xhigh",
+   "name": "GPT-6.1 Sol (Xhigh)",
+   "model": "GPT-6.1 Sol",
+   "effort": "xhigh",
+   "creator": "OpenAI",
+   "released": "2026-09-29",
+   "score": 52,
+   "costPerTask": 0.85,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-1-terra",
+   "name": "GPT-6.1 Terra (Max)",
+   "model": "GPT-6.1 Terra",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-10-26",
+   "score": 51,
+   "costPerTask": 0.96,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cacheHit": 0.05,
+    "cacheWrite": 1.25
+   }
+  },
+  {
+   "slug": "gpt-6-1-terra-high",
+   "name": "GPT-6.1 Terra (High)",
+   "model": "GPT-6.1 Terra",
+   "effort": "high",
+   "creator": "OpenAI",
+   "released": "2026-10-26",
+   "score": 43,
+   "costPerTask": 0.26,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cacheHit": 0.05,
+    "cacheWrite": 1.25
+   }
+  },
+  {
+   "slug": "gpt-6-1-terra-low",
+   "name": "GPT-6.1 Terra (Low)",
+   "model": "GPT-6.1 Terra",
+   "effort": "low",
+   "creator": "OpenAI",
+   "released": "2026-10-26",
+   "score": 29,
+   "costPerTask": 0.0713,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cacheHit": 0.05,
+    "cacheWrite": 1.25
+   }
+  },
+  {
+   "slug": "gpt-6-1-terra-medium",
+   "name": "GPT-6.1 Terra (Medium)",
+   "model": "GPT-6.1 Terra",
+   "effort": "medium",
+   "creator": "OpenAI",
+   "released": "2026-10-26",
+   "score": 38,
+   "costPerTask": 0.17,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cacheHit": 0.05,
+    "cacheWrite": 1.25
+   }
+  },
+  {
+   "slug": "gpt-6-1-terra-non-reasoning",
+   "name": "GPT-6.1 Terra (Non-reasoning)",
+   "model": "GPT-6.1 Terra",
+   "effort": "none",
+   "creator": "OpenAI",
+   "released": "2026-10-26",
+   "score": 30,
+   "costPerTask": 0.23,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cacheHit": 0.05,
+    "cacheWrite": 1.25
+   }
+  },
+  {
+   "slug": "gpt-6-1-terra-xhigh",
+   "name": "GPT-6.1 Terra (Xhigh)",
+   "model": "GPT-6.1 Terra",
+   "effort": "xhigh",
+   "creator": "OpenAI",
+   "released": "2026-10-26",
+   "score": 45,
+   "costPerTask": 0.4,
+   "price": {
+    "input": 1,
+    "output": 5,
+    "cacheHit": 0.05,
+    "cacheWrite": 1.25
+   }
+  },
+  {
+   "slug": "gpt-6-2-astra",
+   "name": "GPT-6.2 Astra (Max)",
+   "model": "GPT-6.2 Astra",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 62,
+   "costPerTask": 4,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-2-astra-high",
+   "name": "GPT-6.2 Astra (High)",
+   "model": "GPT-6.2 Astra",
+   "effort": "high",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 60,
+   "costPerTask": 2.07,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-2-astra-low",
+   "name": "GPT-6.2 Astra (Low)",
+   "model": "GPT-6.2 Astra",
+   "effort": "low",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 46,
+   "costPerTask": 0.66,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-2-astra-medium",
+   "name": "GPT-6.2 Astra (Medium)",
+   "model": "GPT-6.2 Astra",
+   "effort": "medium",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 57,
+   "costPerTask": 1.62,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-2-astra-xhigh",
+   "name": "GPT-6.2 Astra (Xhigh)",
+   "model": "GPT-6.2 Astra",
+   "effort": "xhigh",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 62,
+   "costPerTask": 2.52,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-2-sol",
+   "name": "GPT-6.2 Sol (Max)",
+   "model": "GPT-6.2 Sol",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 57,
+   "costPerTask": 1.01,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-2-sol-high",
+   "name": "GPT-6.2 Sol (High)",
+   "model": "GPT-6.2 Sol",
+   "effort": "high",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 55,
+   "costPerTask": 0.56,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-2-sol-low",
+   "name": "GPT-6.2 Sol (Low)",
+   "model": "GPT-6.2 Sol",
+   "effort": "low",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 41,
+   "costPerTask": 0.18,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-2-sol-medium",
+   "name": "GPT-6.2 Sol (Medium)",
+   "model": "GPT-6.2 Sol",
+   "effort": "medium",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 52,
+   "costPerTask": 0.41,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-2-sol-xhigh",
+   "name": "GPT-6.2 Sol (Xhigh)",
+   "model": "GPT-6.2 Sol",
+   "effort": "xhigh",
+   "creator": "OpenAI",
+   "released": "2026-11-17",
+   "score": 56,
+   "costPerTask": 0.65,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.1,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-6-3-astra",
+   "name": "GPT-6.3 Astra (Max)",
+   "model": "GPT-6.3 Astra",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-12-11",
+   "score": 64,
+   "costPerTask": 6.13,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-3-astra-high",
+   "name": "GPT-6.3 Astra (High)",
+   "model": "GPT-6.3 Astra",
+   "effort": "high",
+   "creator": "OpenAI",
+   "released": "2026-12-11",
+   "score": 61,
+   "costPerTask": 1.95,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-3-astra-low",
+   "name": "GPT-6.3 Astra (Low)",
+   "model": "GPT-6.3 Astra",
+   "effort": "low",
+   "creator": "OpenAI",
+   "released": "2026-12-11",
+   "score": 43,
+   "costPerTask": 0.39,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-3-astra-medium",
+   "name": "GPT-6.3 Astra (Medium)",
+   "model": "GPT-6.3 Astra",
+   "effort": "medium",
+   "creator": "OpenAI",
+   "released": "2026-12-11",
+   "score": 57,
+   "costPerTask": 1.01,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-3-astra-persistent",
+   "name": "GPT-6.3 Astra (Persistent)",
+   "model": "GPT-6.3 Astra",
+   "effort": "persistent",
+   "creator": "OpenAI",
+   "released": "2026-12-11",
+   "score": 63,
+   "costPerTask": 18.53,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-3-astra-xhigh",
+   "name": "GPT-6.3 Astra (Xhigh)",
+   "model": "GPT-6.3 Astra",
+   "effort": "xhigh",
+   "creator": "OpenAI",
+   "released": "2026-12-11",
+   "score": 62,
+   "costPerTask": 2.74,
+   "price": {
+    "input": 8,
+    "output": 40,
+    "cacheHit": 0.4,
+    "cacheWrite": 10
+   }
+  },
+  {
+   "slug": "gpt-6-astra",
+   "name": "GPT-6 Astra (Max)",
+   "model": "GPT-6 Astra",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-09-03",
+   "score": 57,
+   "costPerTask": 7.09,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 1,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "gpt-6-astra-high",
+   "name": "GPT-6 Astra (High)",
+   "model": "GPT-6 Astra",
+   "effort": "high",
+   "creator": "OpenAI",
+   "released": "2026-09-03",
+   "score": 55,
+   "costPerTask": 3.45,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 1,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "gpt-6-astra-low",
+   "name": "GPT-6 Astra (Low)",
+   "model": "GPT-6 Astra",
+   "effort": "low",
+   "creator": "OpenAI",
+   "released": "2026-09-03",
+   "score": 43,
+   "costPerTask": 1.54,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 1,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "gpt-6-astra-medium",
+   "name": "GPT-6 Astra (Medium)",
+   "model": "GPT-6 Astra",
+   "effort": "medium",
+   "creator": "OpenAI",
+   "released": "2026-09-03",
+   "score": 52,
+   "costPerTask": 3,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 1,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "gpt-6-astra-xhigh",
+   "name": "GPT-6 Astra (Xhigh)",
+   "model": "GPT-6 Astra",
+   "effort": "xhigh",
+   "creator": "OpenAI",
+   "released": "2026-09-03",
+   "score": 55,
+   "costPerTask": 3.91,
+   "price": {
+    "input": 10,
+    "output": 50,
+    "cacheHit": 1,
+    "cacheWrite": 12.5
+   }
+  },
+  {
+   "slug": "gpt-6-luna",
+   "name": "GPT-6 Luna (Max)",
+   "model": "GPT-6 Luna",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-09-22",
+   "score": 28,
+   "costPerTask": 0.2,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "gpt-6-luna-high",
+   "name": "GPT-6 Luna (High)",
+   "model": "GPT-6 Luna",
+   "effort": "high",
+   "creator": "OpenAI",
+   "released": "2026-09-22",
+   "score": 21,
+   "costPerTask": 0.0845,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "gpt-6-luna-low",
+   "name": "GPT-6 Luna (Low)",
+   "model": "GPT-6 Luna",
+   "effort": "low",
+   "creator": "OpenAI",
+   "released": "2026-09-22",
+   "score": 10,
+   "costPerTask": 0.0056,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "gpt-6-luna-medium",
+   "name": "GPT-6 Luna (Medium)",
+   "model": "GPT-6 Luna",
+   "effort": "medium",
+   "creator": "OpenAI",
+   "released": "2026-09-22",
+   "score": 18,
+   "costPerTask": 0.0459,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "gpt-6-luna-non-reasoning",
+   "name": "GPT-6 Luna (Non-reasoning)",
+   "model": "GPT-6 Luna",
+   "effort": "none",
+   "creator": "OpenAI",
+   "released": "2026-09-22",
+   "score": 9,
+   "costPerTask": 0.0985,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "gpt-6-luna-xhigh",
+   "name": "GPT-6 Luna (Xhigh)",
+   "model": "GPT-6 Luna",
+   "effort": "xhigh",
+   "creator": "OpenAI",
+   "released": "2026-09-22",
+   "score": 23,
+   "costPerTask": 0.14,
+   "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheHit": 0.01,
+    "cacheWrite": 0.13
+   }
+  },
+  {
+   "slug": "gpt-6-sol",
+   "name": "GPT-6 Sol (Max)",
+   "model": "GPT-6 Sol",
+   "effort": "max",
+   "creator": "OpenAI",
+   "released": "2026-09-22",
+   "score": 44,
+   "costPerTask": 3.28,
+   "price": {
+    "input": 2,
+    "output": 10,
+    "cacheHit": 0.2,
+    "cacheWrite": 2.5
+   }
+  },
+  {
+   "slug": "gpt-oss-120b",
+   "name": "gpt-oss-120b (High)",
+   "model": "gpt-oss-120b",
+   "effort": "high",
+   "creator": "OpenAI",
+   "released": "2025-08-05",
+   "score": 4,
+   "costPerTask": 0.35,
+   "price": {
+    "input": 0.15,
+    "output": 0.6,
+    "cacheHit": 0.15,
+    "cacheWrite": null
+   }
+  }
+ ],
+ "prices": {
+  "gemini-3-5-flash": {
+   "input": 1.5,
+   "output": 9,
+   "cacheHit": 0.15,
+   "cacheWrite": null
+  },
+  "gpt-6-sol-low": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-2-codex": {
+   "input": 1.75,
+   "output": 14,
+   "cacheHit": 0.17,
+   "cacheWrite": null
+  },
+  "gemini-3-5-flash-minimal": {
+   "input": 1.5,
+   "output": 9,
+   "cacheHit": 0.15,
+   "cacheWrite": null
+  },
+  "claude-sonnet-5-5-medium": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-1-codex": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gpt-5-6-luna-low": {
+   "input": 0.2,
+   "output": 1.2,
+   "cacheHit": 0.02,
+   "cacheWrite": 0.25
+  },
+  "claude-fable-5-1-low": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 0.25,
+   "cacheWrite": 12.5
+  },
+  "gpt-5-nano-minimal": {
+   "input": 0.05,
+   "output": 0.4,
+   "cacheHit": 0.005,
+   "cacheWrite": null
+  },
+  "gemini-2-5-pro-05-06": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "o1-preview": {
+   "input": 16.5,
+   "output": 66,
+   "cacheHit": 8.25,
+   "cacheWrite": null
+  },
+  "gpt-5-6-sol-low": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gpt-6-1-sol-xhigh": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gemini-3-5-flash-lite": {
+   "input": 0.3,
+   "output": 2.5,
+   "cacheHit": 0.03,
+   "cacheWrite": null
+  },
+  "gemini-4-neon-low": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.15,
+   "cacheWrite": 3
+  },
+  "claude-35-sonnet": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.3,
+   "cacheWrite": 3.75
+  },
+  "claude-fable-5-2-medium": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.2,
+   "cacheWrite": 10
+  },
+  "gpt-6-3-astra-low": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "gpt-6-1-terra-non-reasoning": {
+   "input": 1,
+   "output": 5,
+   "cacheHit": 0.05,
+   "cacheWrite": 1.25
+  },
+  "gemini-4-carbon-medium": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": 4
+  },
+  "claude-opus-5-xhigh": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "claude-sonnet-5-low": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-oss-20b-low": {
+   "input": 0.07,
+   "output": 0.3,
+   "cacheHit": 0.07,
+   "cacheWrite": null
+  },
+  "o3": {
+   "input": 2,
+   "output": 8,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "gpt-6-luna-xhigh": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gpt-6-3-astra": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "gemini-2-5-flash-lite": {
+   "input": 0.1,
+   "output": 0.4,
+   "cacheHit": 0.01,
+   "cacheWrite": null
+  },
+  "gpt-5-5": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "gpt-6-astra-xhigh": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 1,
+   "cacheWrite": 12.5
+  },
+  "claude-3-haiku": {
+   "input": 0.25,
+   "output": 1.25,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "claude-haiku-5-5-high": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "claude-opus-5-low": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gemini-2-5-flash-reasoning": {
+   "input": 0.3,
+   "output": 2.5,
+   "cacheHit": 0.03,
+   "cacheWrite": null
+  },
+  "gemma-3-4b": {
+   "input": 0,
+   "output": 0,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "claude-sonnet-5": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-6-3-astra-xhigh": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "claude-opus-4-5-thinking": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "claude-sonnet-5-5-high": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-6-terra-medium": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gemini-2-5-pro": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gpt-6-2-sol-xhigh": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-mini": {
+   "input": 0.25,
+   "output": 2,
+   "cacheHit": 0.025,
+   "cacheWrite": null
+  },
+  "gemini-4-neon-medium": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.15,
+   "cacheWrite": 3
+  },
+  "gemma-3-27b": {
+   "input": 0,
+   "output": 0,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "claude-sonnet-4-6": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.3,
+   "cacheWrite": 3.75
+  },
+  "gemma-3-12b": {
+   "input": 0,
+   "output": 0,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "gpt-6-astra": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 1,
+   "cacheWrite": 12.5
+  },
+  "claude-opus-5-5": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": 5
+  },
+  "claude-opus-4-7-non-reasoning": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gpt-6-luna-medium": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gpt-oss-20b": {
+   "input": 0.05,
+   "output": 0.22,
+   "cacheHit": 0.05,
+   "cacheWrite": null
+  },
+  "gpt-5-4-mini-medium": {
+   "input": 0.75,
+   "output": 4.5,
+   "cacheHit": 0.075,
+   "cacheWrite": null
+  },
+  "gpt-4-1": {
+   "input": 2,
+   "output": 8,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "claude-fable-5-1-medium": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 0.25,
+   "cacheWrite": 12.5
+  },
+  "gpt-6-1-sol-high": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "claude-fable-5-1": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 0.25,
+   "cacheWrite": 12.5
+  },
+  "gpt-6-3-astra-persistent": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "claude-opus-4-5": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "claude-haiku-5-5-xhigh": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gpt-5-6-luna": {
+   "input": 0.2,
+   "output": 1.2,
+   "cacheHit": 0.02,
+   "cacheWrite": 0.25
+  },
+  "claude-haiku-5-5-low": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "claude-opus-4-6": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "claude-opus-5-5-low": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": 5
+  },
+  "gpt-5": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gemini-4-argon-medium": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": null
+  },
+  "gpt-5-4-non-reasoning": {
+   "input": 2.5,
+   "output": 15,
+   "cacheHit": 0.25,
+   "cacheWrite": null
+  },
+  "gpt-5-2": {
+   "input": 1.75,
+   "output": 14,
+   "cacheHit": 0.17,
+   "cacheWrite": null
+  },
+  "gpt-5-1": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gemini-3-5-flash-medium": {
+   "input": 1.5,
+   "output": 9,
+   "cacheHit": 0.15,
+   "cacheWrite": null
+  },
+  "claude-4-opus": {
+   "input": 15,
+   "output": 75,
+   "cacheHit": 1.5,
+   "cacheWrite": 18.75
+  },
+  "gpt-6-sol-high": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-4-low": {
+   "input": 2.5,
+   "output": 15,
+   "cacheHit": 0.25,
+   "cacheWrite": null
+  },
+  "claude-opus-4-6-adaptive": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "astra-for-law-6-2": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "gpt-5-6-luna-medium": {
+   "input": 0.2,
+   "output": 1.2,
+   "cacheHit": 0.02,
+   "cacheWrite": 0.25
+  },
+  "gpt-6-2-astra-xhigh": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "claude-fable-5-2": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.2,
+   "cacheWrite": 10
+  },
+  "gemini-3-1-flash-lite-preview": {
+   "input": 0.25,
+   "output": 1.5,
+   "cacheHit": 0.025,
+   "cacheWrite": null
+  },
+  "gpt-5-3-codex": {
+   "input": 1.75,
+   "output": 14,
+   "cacheHit": 0.17,
+   "cacheWrite": null
+  },
+  "o1": {
+   "input": 15,
+   "output": 60,
+   "cacheHit": 7.5,
+   "cacheWrite": null
+  },
+  "gpt-5-4-pro": {
+   "input": 30,
+   "output": 180,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "gpt-5-codex": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gpt-5-medium": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gpt-6-luna-non-reasoning": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gemini-2-5-flash": {
+   "input": 0.3,
+   "output": 2.5,
+   "cacheHit": 0.03,
+   "cacheWrite": null
+  },
+  "gpt-5-5-medium": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "gpt-5-2-non-reasoning": {
+   "input": 1.75,
+   "output": 14,
+   "cacheHit": 0.17,
+   "cacheWrite": null
+  },
+  "gemma-4-26b-a4b": {
+   "input": 0.09,
+   "output": 0.3,
+   "cacheHit": 0.05,
+   "cacheWrite": null
+  },
+  "gpt-5-6-sol-medium": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gpt-5-5-non-reasoning": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "gpt-6-luna": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gemma-4-26b-a4b-non-reasoning": {
+   "input": 0.12,
+   "output": 0.37,
+   "cacheHit": 0.06,
+   "cacheWrite": null
+  },
+  "claude-opus-5-high": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gemini-2-5-flash-lite-preview-09-2025": {
+   "input": 0.1,
+   "output": 0.4,
+   "cacheHit": 0.01,
+   "cacheWrite": null
+  },
+  "gpt-4-1-nano": {
+   "input": 0.1,
+   "output": 0.4,
+   "cacheHit": 0.025,
+   "cacheWrite": null
+  },
+  "gemini-3-8-flash-medium": {
+   "input": 0.75,
+   "output": 3.75,
+   "cacheHit": 0.075,
+   "cacheWrite": 0.75
+  },
+  "gpt-6-2-astra": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "gpt-6-3-astra-high": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "claude-fable-5-2-xhigh": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.2,
+   "cacheWrite": 10
+  },
+  "gpt-4-turbo": {
+   "input": 10,
+   "output": 30,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "gpt-6-sol-medium": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "claude-3-opus": {
+   "input": 15,
+   "output": 75,
+   "cacheHit": 1.5,
+   "cacheWrite": 18.75
+  },
+  "gemini-3-6-flash": {
+   "input": 0.75,
+   "output": 3.75,
+   "cacheHit": 0.15,
+   "cacheWrite": null
+  },
+  "gemini-3-flash": {
+   "input": 0.5,
+   "output": 3,
+   "cacheHit": 0.05,
+   "cacheWrite": null
+  },
+  "gpt-5-6-sol-non-reasoning": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gemini-4-neon": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.15,
+   "cacheWrite": 3
+  },
+  "gemini-3-flash-reasoning": {
+   "input": 0.5,
+   "output": 3,
+   "cacheHit": 0.05,
+   "cacheWrite": null
+  },
+  "claude-haiku-5-5": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gpt-6-luna-high": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gpt-5-low": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gpt-5-6-terra-high": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-6-2-sol-medium": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gemini-2-5-flash-lite-preview-09-2025-reasoning": {
+   "input": 0.1,
+   "output": 0.4,
+   "cacheHit": 0.01,
+   "cacheWrite": null
+  },
+  "gpt-5-2-medium": {
+   "input": 1.75,
+   "output": 14,
+   "cacheHit": 0.17,
+   "cacheWrite": null
+  },
+  "gpt-5-6-luna-xhigh": {
+   "input": 0.2,
+   "output": 1.2,
+   "cacheHit": 0.02,
+   "cacheWrite": 0.25
+  },
+  "gpt-5-4-nano-medium": {
+   "input": 0.2,
+   "output": 1.25,
+   "cacheHit": 0.02,
+   "cacheWrite": null
+  },
+  "gemini-4-hydrogen-low": {
+   "input": 1.5,
+   "output": 7.5,
+   "cacheHit": 0.075,
+   "cacheWrite": null
+  },
+  "claude-4-opus-thinking": {
+   "input": 15,
+   "output": 75,
+   "cacheHit": 1.5,
+   "cacheWrite": 18.75
+  },
+  "gemini-3-8-flash": {
+   "input": 0.75,
+   "output": 3.75,
+   "cacheHit": 0.075,
+   "cacheWrite": 0.75
+  },
+  "gpt-5-6-sol-high": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gpt-6-3-astra-medium": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "gpt-4o-2024-08-06": {
+   "input": 2.5,
+   "output": 10,
+   "cacheHit": 1.25,
+   "cacheWrite": null
+  },
+  "gpt-6-2-astra-medium": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "gpt-5-nano-medium": {
+   "input": 0.05,
+   "output": 0.4,
+   "cacheHit": 0.005,
+   "cacheWrite": null
+  },
+  "gemini-4-carbon": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": 4
+  },
+  "claude-4-5-sonnet-thinking": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.3,
+   "cacheWrite": 3.75
+  },
+  "claude-4-5-sonnet": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.3,
+   "cacheWrite": 3.75
+  },
+  "gpt-6-sol-daybreak-blue": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "claude-sonnet-5-5-xhigh": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "claude-opus-4-8": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "claude-sonnet-5-xhigh": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "claude-fable-5-1-xhigh": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 0.25,
+   "cacheWrite": 12.5
+  },
+  "gemini-4-neon-high": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.15,
+   "cacheWrite": 3
+  },
+  "gpt-5-6-terra-non-reasoning": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "claude-fable-5-1-high": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 0.25,
+   "cacheWrite": 12.5
+  },
+  "gpt-5-6-terra-xhigh": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-4-1-mini": {
+   "input": 0.4,
+   "output": 1.6,
+   "cacheHit": 0.1,
+   "cacheWrite": null
+  },
+  "gpt-6-2-sol": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gpt-6-1-sol-medium": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gpt-6-astra-low": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 1,
+   "cacheWrite": 12.5
+  },
+  "claude-4-5-haiku-reasoning": {
+   "input": 1,
+   "output": 5,
+   "cacheHit": 0.1,
+   "cacheWrite": 1.25
+  },
+  "gpt-6-2-sol-low": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-4": {
+   "input": 2.5,
+   "output": 15,
+   "cacheHit": 0.25,
+   "cacheWrite": null
+  },
+  "gemma-3n-e2b": {
+   "input": 0,
+   "output": 0,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "gpt-5-6-luna-high": {
+   "input": 0.2,
+   "output": 1.2,
+   "cacheHit": 0.02,
+   "cacheWrite": 0.25
+  },
+  "claude-35-sonnet-june-24": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.3,
+   "cacheWrite": 3.75
+  },
+  "gpt-5-4-mini-non-reasoning": {
+   "input": 0.75,
+   "output": 4.5,
+   "cacheHit": 0.075,
+   "cacheWrite": null
+  },
+  "claude-haiku-5-5-medium": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gpt-6-1-terra": {
+   "input": 1,
+   "output": 5,
+   "cacheHit": 0.05,
+   "cacheWrite": 1.25
+  },
+  "gpt-5-5-high": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "claude-sonnet-5-5": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gpt-6-1-sol": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gemini-3-pro-low": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": null
+  },
+  "gemini-4-carbon-low": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": 4
+  },
+  "gpt-4o-mini": {
+   "input": 0.15,
+   "output": 0.6,
+   "cacheHit": 0.075,
+   "cacheWrite": null
+  },
+  "claude-opus-5": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "claude-sonnet-5-high": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-4-mini": {
+   "input": 0.75,
+   "output": 4.5,
+   "cacheHit": 0.075,
+   "cacheWrite": null
+  },
+  "claude-sonnet-5-5-low": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "gemini-3-1-pro-preview": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": null
+  },
+  "gpt-5-mini-minimal": {
+   "input": 0.25,
+   "output": 2,
+   "cacheHit": 0.025,
+   "cacheWrite": null
+  },
+  "gpt-5-6-terra": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-6-luna-low": {
+   "input": 0.1,
+   "output": 0.5,
+   "cacheHit": 0.01,
+   "cacheWrite": 0.13
+  },
+  "gpt-4o": {
+   "input": 2.5,
+   "output": 10,
+   "cacheHit": 1.5,
+   "cacheWrite": null
+  },
+  "gpt-5-4-nano-non-reasoning": {
+   "input": 0.2,
+   "output": 1.25,
+   "cacheHit": 0.02,
+   "cacheWrite": null
+  },
+  "claude-4-5-haiku": {
+   "input": 1,
+   "output": 5,
+   "cacheHit": 0.1,
+   "cacheWrite": 1.25
+  },
+  "gpt-5-mini-medium": {
+   "input": 0.25,
+   "output": 2,
+   "cacheHit": 0.025,
+   "cacheWrite": null
+  },
+  "gpt-5-minimal": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gpt-5-5-instant-06-26": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "gpt-6-1-terra-medium": {
+   "input": 1,
+   "output": 5,
+   "cacheHit": 0.05,
+   "cacheWrite": 1.25
+  },
+  "gpt-6-sol": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-5-low": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "gpt-6-1-terra-low": {
+   "input": 1,
+   "output": 5,
+   "cacheHit": 0.05,
+   "cacheWrite": 1.25
+  },
+  "gpt-oss-120b-low": {
+   "input": 0.13,
+   "output": 0.59,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "o3-pro": {
+   "input": 20,
+   "output": 80,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "gpt-5-6-terra-low": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-6-2-astra-low": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "claude-4-1-opus-thinking": {
+   "input": 15,
+   "output": 75,
+   "cacheHit": 1.5,
+   "cacheWrite": 18.75
+  },
+  "gemma-4-31b": {
+   "input": 0,
+   "output": 0,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "claude-fable-5": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 1,
+   "cacheWrite": 12.5
+  },
+  "gpt-6-2-sol-high": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "claude-fable-5-2-low": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.2,
+   "cacheWrite": 10
+  },
+  "gemma-4-31b-non-reasoning": {
+   "input": 0.17,
+   "output": 0.4,
+   "cacheHit": 0.14,
+   "cacheWrite": null
+  },
+  "gpt-5-1-non-reasoning": {
+   "input": 1.25,
+   "output": 10,
+   "cacheHit": 0.13,
+   "cacheWrite": null
+  },
+  "gemini-3-pro": {
+   "input": 2,
+   "output": 12,
+   "cacheHit": 0.2,
+   "cacheWrite": null
+  },
+  "gemma-3-1b": {
+   "input": 0,
+   "output": 0,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "gemini-4-argon": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": null
+  },
+  "gpt-6-sol-non-reasoning": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-5-4-nano": {
+   "input": 0.2,
+   "output": 1.25,
+   "cacheHit": 0.02,
+   "cacheWrite": null
+  },
+  "claude-sonnet-5-non-reasoning": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "claude-3-7-sonnet": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.3,
+   "cacheWrite": 3.75
+  },
+  "gpt-5-6-sol": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gpt-5-6-sol-xhigh": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gpt-6-sol-xhigh": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gemini-4-hydrogen": {
+   "input": 1.5,
+   "output": 7.5,
+   "cacheHit": 0.075,
+   "cacheWrite": null
+  },
+  "gemini-4-hydrogen-high": {
+   "input": 1.5,
+   "output": 7.5,
+   "cacheHit": 0.075,
+   "cacheWrite": null
+  },
+  "gpt-5-6-luna-non-reasoning": {
+   "input": 0.2,
+   "output": 1.2,
+   "cacheHit": 0.02,
+   "cacheWrite": 0.25
+  },
+  "claude-opus-5-5-xhigh": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": 5
+  },
+  "claude-sonnet-4-6-adaptive": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.3,
+   "cacheWrite": 3.75
+  },
+  "gpt-6-astra-high": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 1,
+   "cacheWrite": 12.5
+  },
+  "gpt-5-nano": {
+   "input": 0.05,
+   "output": 0.4,
+   "cacheHit": 0.005,
+   "cacheWrite": null
+  },
+  "gpt-5-5-instant-05-26": {
+   "input": 5,
+   "output": 30,
+   "cacheHit": 0.5,
+   "cacheWrite": null
+  },
+  "gpt-6-1-sol-low": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.1,
+   "cacheWrite": 2.5
+  },
+  "o1-pro": {
+   "input": 150,
+   "output": 600,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "gpt-6-1-terra-xhigh": {
+   "input": 1,
+   "output": 5,
+   "cacheHit": 0.05,
+   "cacheWrite": 1.25
+  },
+  "gpt-6-astra-medium": {
+   "input": 10,
+   "output": 50,
+   "cacheHit": 1,
+   "cacheWrite": 12.5
+  },
+  "gpt-4o-2024-05-13": {
+   "input": 5,
+   "output": 15,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "claude-opus-4-7": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  },
+  "gpt-6-1-terra-high": {
+   "input": 1,
+   "output": 5,
+   "cacheHit": 0.05,
+   "cacheWrite": 1.25
+  },
+  "claude-opus-5-5-medium": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": 5
+  },
+  "claude-sonnet-5-medium": {
+   "input": 2,
+   "output": 10,
+   "cacheHit": 0.2,
+   "cacheWrite": 2.5
+  },
+  "gpt-oss-120b": {
+   "input": 0.15,
+   "output": 0.6,
+   "cacheHit": 0.15,
+   "cacheWrite": null
+  },
+  "gemini-4-hydrogen-medium": {
+   "input": 1.5,
+   "output": 7.5,
+   "cacheHit": 0.075,
+   "cacheWrite": null
+  },
+  "claude-sonnet-4-6-non-reasoning-low-effort": {
+   "input": 3,
+   "output": 15,
+   "cacheHit": 0.3,
+   "cacheWrite": 3.75
+  },
+  "claude-4-1-opus": {
+   "input": 15,
+   "output": 75,
+   "cacheHit": 1.5,
+   "cacheWrite": 18.75
+  },
+  "claude-opus-5-5-high": {
+   "input": 4,
+   "output": 20,
+   "cacheHit": 0.2,
+   "cacheWrite": 5
+  },
+  "gemini-2-5-flash-lite-reasoning": {
+   "input": 0.1,
+   "output": 0.4,
+   "cacheHit": 0.01,
+   "cacheWrite": null
+  },
+  "gemini-3-8-flash-low": {
+   "input": 0.75,
+   "output": 3.75,
+   "cacheHit": 0.075,
+   "cacheWrite": 0.75
+  },
+  "gpt-5-1-codex-mini": {
+   "input": 0.25,
+   "output": 2,
+   "cacheHit": 0.025,
+   "cacheWrite": null
+  },
+  "claude-fable-5-2-high": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.2,
+   "cacheWrite": 10
+  },
+  "gemini-2-0-flash-experimental": {
+   "input": 0,
+   "output": 0,
+   "cacheHit": null,
+   "cacheWrite": null
+  },
+  "gpt-6-2-astra-high": {
+   "input": 8,
+   "output": 40,
+   "cacheHit": 0.4,
+   "cacheWrite": 10
+  },
+  "claude-opus-5-medium": {
+   "input": 5,
+   "output": 25,
+   "cacheHit": 0.5,
+   "cacheWrite": 6.25
+  }
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "about": "Plans on russellday.dev/usage. A window value is either measured (a key of scripts/usage/fit.local.json, 'plan.window') or extrapolated: from a measured key times a published ratio, optionally times shape = [a, b], the ratio of two measured windows (a / b) of the plan itself. caps: per-model limits inside a plan (share of the weekly limit, and/or a model's own weekly meter).",
+ "checked": "2026-12-12",
+ "tiers": [20, 100, 200],
+ "companies": [
+  { "id": "anthropic", "name": "Anthropic", "app": "Claude" },
+  { "id": "openai", "name": "OpenAI", "app": "ChatGPT / Codex" },
+  { "id": "google", "name": "Google", "app": "Antigravity" }
+ ],
+ "models": [
+  { "id": "claude-fable-5-2", "company": "anthropic", "name": "Claude Fable 5.2", "aa": "Claude Fable 5.2" },
+  { "id": "claude-opus-5-5", "company": "anthropic", "name": "Claude Opus 5.5", "aa": "Claude Opus 5.5" },
+  { "id": "claude-sonnet-5-5", "company": "anthropic", "name": "Claude Sonnet 5.5", "aa": "Claude Sonnet 5.5" },
+  { "id": "claude-haiku-5-5", "company": "anthropic", "name": "Claude Haiku 5.5", "aa": "Claude Haiku 5.5" },
+  { "id": "gpt-6-3-astra", "company": "openai", "name": "GPT-6.3 Astra", "aa": "GPT-6.3 Astra" },
+  { "id": "gpt-6-2-astra", "company": "openai", "name": "GPT-6.2 Astra", "aa": "GPT-6.2 Astra" },
+  { "id": "gpt-6-2-sol", "company": "openai", "name": "GPT-6.2 Sol", "aa": "GPT-6.2 Sol" },
+  { "id": "gpt-6-1-terra", "company": "openai", "name": "GPT-6.1 Terra", "aa": "GPT-6.1 Terra" },
+  { "id": "gpt-6-luna", "company": "openai", "name": "GPT-6 Luna", "aa": "GPT-6 Luna" },
+  { "id": "gemini-4-carbon", "company": "google", "name": "Gemini 4 Carbon", "aa": "Gemini 4 Carbon" },
+  { "id": "gemini-4-neon", "company": "google", "name": "Gemini 4 Neon", "aa": "Gemini 4 Neon" },
+  { "id": "gemini-4-argon", "company": "google", "name": "Gemini 4 Argon", "aa": "Gemini 4 Argon" },
+  { "id": "gemini-4-hydrogen", "company": "google", "name": "Gemini 4 Hydrogen", "aa": "Gemini 4 Hydrogen" }
+ ],
+ "includedUsage": {
+  "gpt-6-3-astra": { "relativeTo": "gpt-6-2-astra", "factor": 3, "source": "openai-work" }
+ },
+ "sources": {
+  "openai-work": { "url": "https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex", "title": "OpenAI · ChatGPT Work and Codex", "checked": "2026-12-12" },
+  "claude-max": { "url": "https://support.claude.com/en/articles/11014257-about-claude-s-max-plan-usage", "title": "Anthropic: About Claude's Max plan usage", "checked": "2026-12-11" },
+  "claude-pricing": { "url": "https://claude.com/pricing", "title": "Anthropic: Claude pricing", "checked": "2026-12-11" },
+  "claude-fable": { "url": "https://support.claude.com/en/articles/17506494-claude-fable-5-2", "title": "Anthropic: Claude Fable 5.2", "checked": "2026-12-11" },
+  "openai-pro": { "url": "https://help.openai.com/en/articles/9793128", "title": "OpenAI: About ChatGPT Pro tiers", "checked": "2026-12-12" },
+  "limitwatch": { "url": "https://getlimitwatch.com/vendors/openai", "title": "LimitWatch: OpenAI plan limits (Pro 100 Codex = 5x Plus)", "checked": "2026-12-11" },
+  "google-plans": { "url": "https://www.antigravity.google/blog/changes-to-antigravity-plans", "title": "Google: Changes to Antigravity plans", "checked": "2026-12-12" }
+ },
+ "plans": [
+  {
+   "id": "claude-pro", "company": "anthropic", "name": "Claude Pro", "price": 20, "tier": 20,
+   "windows": { "weekly": { "measured": "claude-pro.weekly" }, "session": { "measured": "claude-pro.session" } },
+   "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+   "notOnPlan": { "claude-fable-5-2": "Fable requires usage credits" },
+   "source": "claude-pricing"
+  },
+  {
+   "id": "claude-max-5x", "company": "anthropic", "name": "Claude Max", "price": 100, "tier": 100,
+   "windows": {
+    "weekly": { "from": "claude-pro.weekly", "ratio": 5, "source": "claude-max" },
+    "session": { "from": "claude-pro.session", "ratio": 5, "source": "claude-max" }
+   },
+   "models": ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+   "caps": {
+    "claude-fable-5-2": { "share": 0.5, "weekly": { "from": "claude-ultra.fable", "ratio": 0.5, "assumption": "Anthropic doesn't publish the Fable limit. The estimate uses half the Ultra limit for Max." }, "source": "claude-fable" }
+   },
+   "source": "claude-max"
+  },
+  {
+   "id": "claude-ultra", "company": "anthropic", "name": "Claude Ultra", "price": 200, "tier": 200,
+   "windows": { "weekly": { "measured": "claude-ultra.weekly" } },
+   "noSession": "No 5-hour limit on Ultra",
+   "models": ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+   "caps": {
+    "claude-fable-5-2": { "share": 0.5, "weekly": { "measured": "claude-ultra.fable" }, "source": "claude-fable" }
+   },
+   "source": "claude-pricing"
+  },
+  {
+   "id": "chatgpt-plus", "company": "openai", "name": "ChatGPT Plus", "price": 20, "tier": 20,
+   "windows": {
+    "weekly": { "from": "chatgpt-pro-100.weekly", "ratio": 0.2, "source": "limitwatch" },
+    "session": { "from": "chatgpt-pro-100.weekly", "ratio": 0.2, "shape": ["chatgpt-plus.session", "chatgpt-plus.weekly"], "source": "limitwatch", "assumption": "This assumes both meters capture the same share of usage." }
+   },
+   "models": ["gpt-6-3-astra", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-1-terra", "gpt-6-luna"],
+   "source": "openai-pro"
+  },
+  {
+   "id": "chatgpt-pro-100", "company": "openai", "name": "ChatGPT Pro 100", "price": 100, "tier": 100,
+   "windows": { "weekly": { "measured": "chatgpt-pro-100.weekly" } },
+   "noSession": "No 5-hour limit on Pro",
+   "models": ["gpt-6-3-astra", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-1-terra", "gpt-6-luna"],
+   "source": "openai-pro"
+  },
+  {
+   "id": "chatgpt-pro-200", "company": "openai", "name": "ChatGPT Pro 200", "price": 200, "tier": 200,
+   "windows": { "weekly": { "measured": "chatgpt-pro-200.weekly" } },
+   "noSession": "No 5-hour limit on Pro",
+   "models": ["gpt-6-3-astra", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-1-terra", "gpt-6-luna"],
+   "source": "openai-pro"
+  },
+  {
+   "id": "google-pro", "company": "google", "name": "Google AI Pro", "price": 19.99, "tier": 20,
+   "windows": { "weekly": { "measured": "google-pro.weekly" }, "session": { "measured": "google-pro.session" } },
+   "models": ["gemini-4-neon", "gemini-4-hydrogen"],
+   "notOnPlan": { "gemini-4-carbon": "Ultra only", "gemini-4-argon": "Ultra only" },
+   "source": "google-plans"
+  },
+  {
+   "id": "google-ultra-5x", "company": "google", "name": "Google AI Ultra 5x", "price": 99.99, "tier": 100,
+   "windows": {
+    "weekly": { "from": "google-pro.weekly", "ratio": 5, "source": "google-plans" },
+    "session": { "from": "google-pro.session", "ratio": 5, "source": "google-plans" }
+   },
+   "models": ["gemini-4-carbon", "gemini-4-neon", "gemini-4-argon", "gemini-4-hydrogen"],
+   "source": "google-plans"
+  },
+  {
+   "id": "google-ultra-20x", "company": "google", "name": "Google AI Ultra 20x", "price": 199.99, "tier": 200,
+   "windows": {
+    "weekly": { "from": "google-pro.weekly", "ratio": 20, "source": "google-plans" },
+    "session": { "from": "google-pro.session", "ratio": 20, "source": "google-plans" }
+   },
+   "models": ["gemini-4-carbon", "gemini-4-neon", "gemini-4-argon", "gemini-4-hydrogen"],
+   "source": "google-plans"
+  }
+ ],
+ "omitted": [
+  { "name": "ChatGPT Pro 500", "why": "OpenAI publishes no ratio to the other Pro tiers", "source": "openai-pro" }
+ ]
+}

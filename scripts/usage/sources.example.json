@@ -1,0 +1,43 @@
+{
+ "about": "Copy to sources.local.json (git-ignored) and fill in your own names. db: TEDI's agent_stats.sqlite. aaKeyFile: a file holding the Artificial Analysis API key (or set AA_API_KEY). Each source: a plan window of src/usage/plans.json and where its meter readings and calls come from. codex: Codex's per-call meter readings for one plan_type (col weekly|short). snap: hourly meter snapshots (usage_snapshots) of a T3 provider instance and meter label, optional plan LIKE filter; calls.profile: the Claude config profile whose calls count (calls.slug: only that model); calls.agy: the Antigravity instance's own calls. since: drop readings before a known limit change. minRise: smallest meter rise a window needs (default 10).",
+ "db": "~/path/to/agent_stats.sqlite",
+ "aaKeyFile": "~/path/to/aa_api_key",
+ "sources": [
+  {
+   "plan": "chatgpt-plus",
+   "window": "weekly",
+   "codex": {
+    "type": "plus",
+    "col": "weekly"
+   },
+   "since": "2026-01-01"
+  },
+  {
+   "plan": "claude-pro",
+   "window": "weekly",
+   "snap": [
+    {
+     "inst": "<claude instance>",
+     "label": "Weekly"
+    }
+   ],
+   "calls": {
+    "profile": "<claude profile>"
+   }
+  },
+  {
+   "plan": "google-pro",
+   "window": "weekly",
+   "snap": [
+    {
+     "inst": "<antigravity instance>",
+     "label": "Weekly · Gemini",
+     "plan": "Google AI Pro%"
+    }
+   ],
+   "calls": {
+    "agy": true
+   }
+  }
+ ]
+}

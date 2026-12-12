@@ -60,6 +60,24 @@ nav,
   gap: clamp(17px, 3vw, 44px);
   font-size: 15px;
 }
+.links {
+  flex-wrap: wrap;
+  row-gap: 14px;
+}
+@media (max-width: 355px) {
+  .hero .links .arrow { display: none; }
+}
+.links a {
+  white-space: nowrap;
+}
+@media (max-width: 1024px) {
+  .hero .links { column-gap: 18px; }
+}
+@media (max-width: 480px) {
+  .hero .links { column-gap: 14px; font-size: 14px; }
+  .hero .links .arrow { width: 12px; margin-left: 0; }
+  .hero .links .email { gap: 6px; padding: 10px 12px; }
+}
 .cv,
 .email {
   display: inline-flex;
