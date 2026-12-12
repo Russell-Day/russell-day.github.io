@@ -88,23 +88,38 @@ try {
     }
   });
 
-  check('/usage/ is prerendered with its chart, plan table, Methodology and credit', () => {
+  check('/usage/ is prerendered with its charts, Methodology link and credit', () => {
     const u = readFileSync(path.join(out, 'usage/index.html'), 'utf8');
     const body = /<div id="root">([\s\S]*)<\/div>\s*<\/body>/.exec(u)?.[1] ?? '';
     assert.ok(body.length > 5000, `#root holds ${body.length} chars`);
     assert.ok(body.includes('<svg'), 'no chart');
-    for (const w of ['Methodology', 'Artificial Analysis', 'Claude Pro', 'ChatGPT Plus', 'Google AI Pro']) assert.ok(body.includes(w), `${w} missing`);
+    for (const w of ['Methodology', 'Artificial Analysis', 'One bar per thinking level']) assert.ok(body.includes(w), `${w} missing`);
     assert.ok(u.includes(`<link rel="canonical" href="${new URL('/usage/', pageUrl).href}"`), 'canonical');
     const locs = [...readFileSync(path.join(out, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     assert.ok(locs.includes(new URL('/usage/', pageUrl).href), 'not in sitemap');
   });
 
-  check('the initial Thinking row leaves none and max off', () => {
+  check('/usage/methodology/ is prerendered, linked from /usage/ and in the sitemap', () => {
+    const m = readFileSync(path.join(out, 'usage/methodology/index.html'), 'utf8');
+    const body = /<div id="root">([\s\S]*)<\/div>\s*<\/body>/.exec(m)?.[1] ?? '';
+    for (const w of ['<h1 id="method-h">Methodology</h1>', 'From meter readings to tasks', 'Estimates based on other plans', 'Claude Pro', 'ChatGPT Plus', 'Google AI Pro', 'href="/usage/"']) {
+      assert.ok(body.includes(w), `${w} missing`);
+    }
+    assert.ok(m.includes(`<link rel="canonical" href="${new URL('/usage/methodology/', pageUrl).href}"`), 'canonical');
+    const u = readFileSync(path.join(out, 'usage/index.html'), 'utf8');
+    assert.ok(u.includes('href="/usage/methodology/"'), '/usage/ does not link to it');
+    assert.ok(u.includes("location.hash === '#methodology'"), 'old #methodology links are not sent on');
+    assert.ok(u.includes("addEventListener('hashchange', moved)"), '#methodology followed on the page is not sent on');
+    const locs = [...readFileSync(path.join(out, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    assert.ok(locs.includes(new URL('/usage/methodology/', pageUrl).href), 'not in sitemap');
+  });
+
+  check('the initial Thinking row leaves none, max and persist off', () => {
     const html = readFileSync(path.join(out, 'usage/index.html'), 'utf8');
     const row = /<div class="u-efforts">(.*?)<\/div>/.exec(html)?.[1] ?? '';
     const buttons = [...row.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([^<]+)<\/button>/g)];
     assert.deepEqual(buttons.map(([, , name]) => name), ['none', 'low', 'medium', 'high', 'xhigh', 'max', 'persist']);
-    assert.deepEqual(buttons.filter(([, state]) => state === 'false').map(([, , name]) => name), ['none', 'max']);
+    assert.deepEqual(buttons.filter(([, state]) => state === 'false').map(([, , name]) => name), ['none', 'max', 'persist']);
   });
 
   check('the home hero links to /usage/ with its card', () => {

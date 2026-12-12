@@ -7,10 +7,11 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rollupOptions: {
-      // Two pages: the home page and russellday.dev/usage/ (a real file, so Pages serves it).
+      // Three pages: the home page, russellday.dev/usage/ and its methodology (real files, so Pages serves them).
       input: {
         main: 'index.html',
         usage: 'usage/index.html',
+        methodology: 'usage/methodology/index.html',
       },
     },
   },

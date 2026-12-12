@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="/src/images/icon.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light dark" />
+        <title>Methodology · How far each AI plan goes · Russell G. Day</title>
+        <meta name="description" content="How the AI plan usage estimates are made: meter readings to tasks per limit, price adjustments, plans estimated from other plans, and data sources." />
+        <link rel="canonical" href="https://russellday.dev/usage/methodology/" />
+
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content="Russell G. Day" />
+        <meta property="og:title" content="Methodology · How far each AI plan goes" />
+        <meta property="og:description" content="How the AI plan usage estimates are made: meter readings to tasks per limit, price adjustments, plans estimated from other plans, and data sources." />
+        <meta property="og:url" content="https://russellday.dev/usage/methodology/" />
+        <meta property="og:image" content="https://russellday.dev/og.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Russell G. Day — data science and medicine, University of Michigan" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Methodology · How far each AI plan goes" />
+        <meta name="twitter:description" content="How the AI plan usage estimates are made: meter readings to tasks per limit, price adjustments, plans estimated from other plans, and data sources." />
+        <meta name="twitter:image" content="https://russellday.dev/og.png" />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet" />
+
+        <script>
+            // Use white on a first visit and respect an explicit theme choice.
+            (function () {
+                var stored = null;
+                try { stored = localStorage.getItem('theme'); } catch (e) {}
+                var dark = stored === 'dark';
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            })();
+        </script>
+        <style>
+            html { background: #fff; color-scheme: light; }
+            html[data-theme="dark"] { background: #000; color-scheme: dark; }
+        </style>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/usage/methodology-main.tsx"></script>
+    </body>
+</html>

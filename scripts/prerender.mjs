@@ -26,7 +26,7 @@ function canonicalOf(html) {
 }
 
 /**
- * Pages for sitemap.xml: the home page, /usage/, the CV, and every same-site file the
+ * Pages for sitemap.xml: the home page, /usage/ and its methodology, the CV, and every same-site file the
  * config links to (the paper PDFs). Each must exist in public/, so a broken
  * link fails the build instead of reaching Google.
  */
@@ -45,7 +45,7 @@ export function sitemapUrls(pageUrl) {
       throw new Error(`prerender: config links to ${f}, which is not in public/`);
     }
   }
-  return [pageUrl, new URL('/usage/', pageUrl).href, ...files.map((f) => new URL(f, pageUrl).href)];
+  return [pageUrl, new URL('/usage/', pageUrl).href, new URL('/usage/methodology/', pageUrl).href, ...files.map((f) => new URL(f, pageUrl).href)];
 }
 
 const xmlEscape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -79,7 +79,7 @@ async function main() {
         rollupOptions: { output: { entryFileNames: 'entry-server.mjs' } },
       },
     });
-    const { render, renderUsage, personJsonLd } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.mjs')).href);
+    const { render, renderUsage, renderMethodology, personJsonLd } = await import(pathToFileURL(path.join(ssrDir, 'entry-server.mjs')).href);
 
     const body = render();
     // "<" escaped so the JSON can never close the script tag early.
@@ -89,13 +89,15 @@ async function main() {
       .replace('</head>', `    <script type="application/ld+json">\n${ld}\n    </script>\n    </head>`);
     await writeFile(indexPath, out);
 
-    // The /usage page: its own HTML file, rendered the same way.
-    const usagePath = path.join(outDir, 'usage', 'index.html');
-    const usageHtml = await readFile(usagePath, 'utf8');
-    if (!usageHtml.includes(EMPTY_ROOT)) throw new Error(`prerender: ${usagePath} has no empty ${EMPTY_ROOT}`);
-    const usageBody = renderUsage();
-    await writeFile(usagePath, usageHtml.replace(EMPTY_ROOT, `<div id="root">${usageBody}</div>`));
-    console.log(`prerender: ${path.relative(root, usagePath)} (${usageBody.length} chars of HTML)`);
+    // The /usage page and its methodology: their own HTML files, rendered the same way.
+    for (const [rel, renderPage] of [['usage/index.html', renderUsage], ['usage/methodology/index.html', renderMethodology]]) {
+      const pagePath = path.join(outDir, rel);
+      const pageHtml = await readFile(pagePath, 'utf8');
+      if (!pageHtml.includes(EMPTY_ROOT)) throw new Error(`prerender: ${pagePath} has no empty ${EMPTY_ROOT}`);
+      const pageBody = renderPage();
+      await writeFile(pagePath, pageHtml.replace(EMPTY_ROOT, `<div id="root">${pageBody}</div>`));
+      console.log(`prerender: ${path.relative(root, pagePath)} (${pageBody.length} chars of HTML)`);
+    }
 
     const urls = sitemapUrls(pageUrl);
     await writeFile(path.join(outDir, 'sitemap.xml'), sitemapXml(urls));

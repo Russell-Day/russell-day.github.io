@@ -28,6 +28,15 @@
         <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet" />
 
         <script>
+            // The methodology moved to its own page; old links to the section land there,
+            // on load or when followed from this page.
+            (function () {
+                function moved() { if (location.hash === '#methodology') location.replace('/usage/methodology/'); }
+                moved();
+                addEventListener('hashchange', moved);
+            })();
+        </script>
+        <script>
             // Use white on a first visit and respect an explicit theme choice.
             (function () {
                 var stored = null;

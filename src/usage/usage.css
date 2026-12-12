@@ -624,17 +624,29 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
   width: 100%;
   max-width: 68ch;
   margin-inline: 0;
-  margin-top: 48px;
+  margin-top: 20px;
 }
+
+.u-method h1 {
+  font: 600 clamp(27px, 3.3vw, 42px)/1.1 var(--head);
+  letter-spacing: -0.035em;
+}
+
+.u-method h1 + p { margin-top: 14px; }
 
 .u-method h2 {
-  font: 600 var(--fs-lg)/1.2 var(--head);
-}
-
-.u-method h3 {
-  margin-top: 20px;
+  margin-top: 28px;
   font: 600 var(--fs-md)/1.2 var(--head);
 }
+
+.u-back {
+  color: var(--muted);
+  font: 500 var(--fs-sm)/1.4 var(--head);
+  text-decoration: none;
+}
+
+.u-back:hover { color: var(--ink); text-decoration: underline; }
+.u-crumb a { color: inherit; }
 
 .u-method p,
 .u-method ul {
