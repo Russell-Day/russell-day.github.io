@@ -5,7 +5,7 @@ import { Check, X, SlidersHorizontal, ArrowCounterClockwise, DownloadSimple } fr
 import { useMedia } from '../components/hooks';
 import { astra, data, source } from './common';
 import { UsageHeader } from './UsageHeader';
-import { chartPng, fileName, saveOrShare, warmFonts, type CardText, type ChartKind } from './png';
+import { PLOT, chartPng, fileName, saveOrShare, warmFonts, type CardText, type ChartKind } from './png';
 import {
   EFFORT_LABEL, EFFORT_SHORT, barAxis, barFade, barOrder, effortsIn, fmtTasks, fitTicks, logTicks, nearest, overlapping, paretoFront, rangeText, plansAt, spreadLabels, view,
   xDomain, xScale, yDomain, yScale,
@@ -52,8 +52,8 @@ interface Hover {
 }
 
 /** `fixedWidth` draws the chart at that width whatever its box (the PNG card's offscreen copy). */
-function Chart({ series, sel, highlight, empty, fixedWidth, pareto = false }: {
-  series: Series[]; sel: Selection; highlight: string | null; empty?: string; fixedWidth?: number; pareto?: boolean;
+function Chart({ series, sel, highlight, empty, fixedWidth, fixedHeight, pareto = false }: {
+  series: Series[]; sel: Selection; highlight: string | null; empty?: string; fixedWidth?: number; fixedHeight?: number; pareto?: boolean;
 }) {
   const [wrapRef, measured] = useWidth<HTMLDivElement>(760);
   const width = fixedWidth ?? measured;
@@ -69,7 +69,7 @@ function Chart({ series, sel, highlight, empty, fixedWidth, pareto = false }: {
     return () => window.removeEventListener('keydown', escape);
   }, [pinned]);
   const narrow = width < 680;
-  const H = narrow ? 370 : 520;
+  const H = fixedHeight ?? (narrow ? 370 : 520);
   const M = { left: narrow ? 27 : 34, right: narrow ? 77 : 126, top: 14, bottom: narrow ? 70 : 52 };
   // On a narrow chart the arrows get their own row above the axis title.
   const arrowY = narrow ? H - 28 : H - 8;
@@ -247,7 +247,9 @@ function Tip({ matches, sel, below, pinned, close, flip, at }: {
  */
 const MIN_SLOT = 11; // px per bar: room for a rotated value label and a level initial
 
-function BarChart({ series, sel, highlight, rows, fixedWidth }: { series: Series[]; sel: Selection; highlight: string | null; rows: boolean; fixedWidth?: number }) {
+function BarChart({ series, sel, highlight, rows, fixedWidth, fixedHeight }: {
+  series: Series[]; sel: Selection; highlight: string | null; rows: boolean; fixedWidth?: number; fixedHeight?: number;
+}) {
   const [wrapRef, measured] = useWidth<HTMLDivElement>(760);
   const width = fixedWidth ?? measured;
   const [picked, setHover] = useState<Hover | null>(null);
@@ -341,7 +343,7 @@ function BarChart({ series, sel, highlight, rows, fixedWidth }: { series: Series
   const nameW = (s: Series) => shortName(s.model.name).length * nameFs * 0.56;
   const stagger = groups.some((s, g) => g > 0 && (nameW(s) + nameW(groups[g - 1])) / 2 + 8 > centre(g) - centre(g - 1));
   M.bottom = 18 + nameFs + 10 + (stagger ? nameFs + 4 : 0);
-  const H = M.top + (width < 680 ? 300 : 380) + M.bottom;
+  const H = fixedHeight ?? M.top + (width < 680 ? 300 : 380) + M.bottom;
   const base = H - M.bottom;
   const y = (v: number) => base - (Math.min(v, max) / max) * (base - M.top);
   const bars = groups.flatMap((s, g) => s.points.map((p, i) => ({ s, i, x: starts[g] + i * slot + (slot - bw) / 2, y: y(p.tasks) })));
@@ -449,8 +451,9 @@ function BarChart({ series, sel, highlight, rows, fixedWidth }: { series: Series
   );
 }
 
-// The PNG card's chart is drawn offscreen at this width, then scaled into the 1600×900 card.
+// The PNG card's chart is drawn offscreen at this size, the plot area's shape, so it fills the card.
 const PNG_WIDTH = 1104;
+const PNG_HEIGHT = Math.round((PNG_WIDTH * PLOT.height) / PLOT.width);
 
 /** Renders `chart` offscreen at PNG_WIDTH, turns it into the card and saves or shares it. */
 async function downloadChart(chart: React.ReactElement, text: CardText, name: string, share: boolean) {
@@ -566,8 +569,8 @@ export default function UsagePage() {
   });
   const savePng = (kind: ChartKind) => downloadChart(
     kind === 'dots'
-      ? <Chart series={series} sel={sel} highlight={null} fixedWidth={PNG_WIDTH} pareto={pareto} />
-      : <BarChart series={series} sel={sel} highlight={null} rows={false} fixedWidth={PNG_WIDTH} />,
+      ? <Chart series={series} sel={sel} highlight={null} fixedWidth={PNG_WIDTH} fixedHeight={PNG_HEIGHT} pareto={pareto} />
+      : <BarChart series={series} sel={sel} highlight={null} rows={false} fixedWidth={PNG_WIDTH} fixedHeight={PNG_HEIGHT} />,
     card(kind), fileName(tier, win === 'weekly' ? 'weekly' : '5-hour', kind), mobile);
   const noWindow = win === 'session' ? plansAt(data, tier).filter((p: Plan) => !p.windows.session).map((p: Plan) => p.name) : [];
 
