@@ -14,6 +14,7 @@ export type ExperienceItem = {
 export type LeadershipItem = {
   role: string;
   org: string;
+  period: string;
   description: string;
 };
 
@@ -61,6 +62,7 @@ export type Project = {
 export type Publication = {
   authors: string;
   year: string;
+  kind?: "podium" | "poster" | "talk" | "panel";
   title: string;
   venue: string;
   href?: string;

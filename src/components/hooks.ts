@@ -65,14 +65,14 @@ export function useTheme() {
  * reader scrolls on: a nav jump's first entry, a linked project, a copied
  * address. Pass `settle` when a scroll is about to carry the page there.
  */
-export function holdLight(el: HTMLElement | null, settle = false) {
-  document.dispatchEvent(new CustomEvent('light:hold', { detail: { el, settle } }));
+export function holdLight(el: HTMLElement | null, settle = false, sectionId: string | null = null) {
+  document.dispatchEvent(new CustomEvent('light:hold', { detail: { el, settle, sectionId } }));
 }
 
 const TAP_SLOP = 10; // px a finger may move and still count as a tap
 const FLING_MS = 120; // a touch this soon after a scroll only stops a fling
 const HOVER_MS = 90; // the pointer must rest this long on an entry to take the light
-const LET_GO = 48; // px of scrolling after which a held light returns to the reading line
+const LET_GO = 120; // px of scrolling after which a held light returns to the reading line
 
 /**
  * The reading light (戴光, "bearing light"): exactly one thing is lit at a
@@ -108,6 +108,9 @@ export function useReading(ids: string[]) {
     let focused: HTMLElement | null = null;
     let held: HTMLElement | null = null;
     let heldAt: number | null = null; // scroll position once the page has come to rest
+    let picked: string | null = null; // nav destination kept until the reader scrolls on
+    let pendingHash: string | null = null; // hash target waiting for history scroll to land
+    let pendingTimer = 0;
     let settleTimer = 0;
     let down: { id: number; x: number; y: number; el: HTMLElement | null } | null = null;
     let scrolledAt = -Infinity;
@@ -164,22 +167,41 @@ export function useReading(ids: string[]) {
         const r = rest.getBoundingClientRect();
         if (r.bottom > 0 && r.top < vh) resting = rest;
       }
+      // If a history navigation is still gliding toward its hash target, latch
+      // onto that section once it actually enters the viewport (so restored
+      // scroll positions elsewhere never mis-highlight a stale hash).
+      if (pendingHash) {
+        const target = sections.find((s) => s.id === pendingHash);
+        if (target) {
+          const r = target.getBoundingClientRect();
+          if (r.bottom > vh / 3 && r.top < vh * 0.75) {
+            picked = target.id;
+            held = target.querySelector<HTMLElement>('[data-entry]');
+            heldAt = null;
+            window.clearTimeout(settleTimer);
+            settleTimer = window.setTimeout(() => (heldAt = window.scrollY), 200);
+          }
+        }
+      }
+
       // One winner drives both the light and the nav underline, so they agree.
       const lit = focused ?? hovered ?? held ?? centre;
       show(lit ?? resting);
 
-      let found: string | null = null;
-      const holder = lit?.closest('section');
-      if (holder && sections.includes(holder as HTMLElement)) {
-        found = holder.id;
-      } else {
-        // With nothing lit, the section crossing the upper-third line wins, so a
-        // short section with no entries (Honours) shows while its heading is near the top.
-        const line = vh / 3;
-        for (const s of sections) if (s.getBoundingClientRect().top <= line) found = s.id;
-        // At the very bottom the last section counts even if its top never reached the line.
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
-          found = sections[sections.length - 1]?.id ?? found;
+      let found: string | null = picked;
+      if (!found) {
+        const holder = lit?.closest('section');
+        if (holder && sections.includes(holder as HTMLElement)) {
+          found = holder.id;
+        } else {
+          // With nothing lit, the section crossing the upper-third line wins, so a
+          // short section with no entries shows while its heading is near the top.
+          const line = vh / 3;
+          for (const s of sections) if (s.getBoundingClientRect().top <= line) found = s.id;
+          // At the very bottom the last section counts even if its top never reached the line.
+          if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+            found = sections[sections.length - 1]?.id ?? found;
+          }
         }
       }
       setCurrent(found);
@@ -188,8 +210,15 @@ export function useReading(ids: string[]) {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
-    const hold = (el: HTMLElement | null, settle: boolean) => {
+    const clearPending = () => {
+      pendingHash = null;
+      window.clearTimeout(pendingTimer);
+    };
+
+    const hold = (el: HTMLElement | null, settle: boolean, sectionId: string | null = null) => {
+      clearPending();
       held = el;
+      picked = sectionId;
       fadeNext = true;
       dropHover();
       window.clearTimeout(settleTimer);
@@ -203,8 +232,10 @@ export function useReading(ids: string[]) {
       update();
     };
     const onHold = (e: Event) => {
-      const { el, settle } = (e as CustomEvent<{ el: HTMLElement | null; settle: boolean }>).detail;
-      hold(el, settle);
+      const { el, settle, sectionId } = (
+        e as CustomEvent<{ el: HTMLElement | null; settle: boolean; sectionId?: string | null }>
+      ).detail;
+      hold(el, settle, sectionId ?? null);
     };
 
     const onScroll = () => {
@@ -212,12 +243,13 @@ export function useReading(ids: string[]) {
       // Scrolling hands the light back to the reading line; the mouse takes
       // it again only when it moves.
       dropHover();
-      if (held || heldAt === null) {
+      if (held || picked || heldAt === null) {
         if (heldAt === null) {
           window.clearTimeout(settleTimer);
           settleTimer = window.setTimeout(() => (heldAt = window.scrollY), 200);
         } else if (Math.abs(window.scrollY - heldAt) > LET_GO) {
           held = null;
+          picked = null;
         }
       }
       schedule();
@@ -287,18 +319,54 @@ export function useReading(ids: string[]) {
       schedule();
     };
 
-    // A nav jump lands the light on the section's first entry.
+    // A nav jump lands the light on the section's first entry and preserves
+    // the explicitly chosen section even when near the bottom of the page.
     const onClick = (e: MouseEvent) => {
       const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('.nav a[href^="#"]') : null;
       const section = a && document.getElementById(a.hash.slice(1));
-      if (section) hold(section.querySelector<HTMLElement>('[data-entry]'), true);
+      if (section) hold(section.querySelector<HTMLElement>('[data-entry]'), true, section.id);
+    };
+
+    const syncHashSection = () => {
+      clearPending();
+      let hashId = '';
+      try {
+        hashId = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return;
+      }
+      const section = sections.find((s) => s.id === hashId);
+      if (!section) {
+        // Navigated back to top (no hash): release any previously picked section.
+        picked = null;
+        held = null;
+        schedule();
+        return;
+      }
+      picked = null;
+      pendingHash = section.id;
+      pendingTimer = window.setTimeout(clearPending, 2000);
+      schedule();
+    };
+
+    const onUserScrollIntent = () => clearPending();
+    const onScrollEnd = () => {
+      if (!pendingHash) return;
+      update();
+      clearPending();
     };
 
     syncLamp();
+    syncHashSection();
     update();
     reduce.addEventListener('change', syncLamp);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scrollend', onScrollEnd, { passive: true });
     window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('hashchange', syncHashSection);
+    window.addEventListener('popstate', syncHashSection);
+    window.addEventListener('wheel', onUserScrollIntent, { passive: true });
+    window.addEventListener('touchstart', onUserScrollIntent, { passive: true });
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerdown', onDown, { passive: true });
     document.addEventListener('pointerup', onUp, { passive: true });
@@ -312,12 +380,18 @@ export function useReading(ids: string[]) {
     document.addEventListener('toggle', schedule, true);
     return () => {
       cancelAnimationFrame(frame);
+      clearPending();
       window.clearTimeout(hoverTimer);
       window.clearTimeout(settleTimer);
       reduce.removeEventListener('change', syncLamp);
       lamp?.destroy();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scrollend', onScrollEnd);
       window.removeEventListener('resize', schedule);
+      window.removeEventListener('hashchange', syncHashSection);
+      window.removeEventListener('popstate', syncHashSection);
+      window.removeEventListener('wheel', onUserScrollIntent);
+      window.removeEventListener('touchstart', onUserScrollIntent);
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('pointerup', onUp);
@@ -425,6 +499,7 @@ export function useCopy(ms = 1600) {
       if (source) window.getSelection()?.selectAllChildren(source);
       announce(source ? 'Copy did not work. The text is selected, ready to copy.' : 'Copy did not work.');
     }
+    return ok;
   }, []);
   return { state, copy };
 }

@@ -6,13 +6,13 @@
     "education": [
       {
         "degree": "M.S. Computational Medicine & Bioinformatics",
-        "school": "DCMB, Michigan Medicine, University of Michigan (accelerated master’s program)",
-        "period": "Aug 2026 – May 2028 (expected)"
+        "school": "Michigan Medicine, University of Michigan",
+        "period": "Aug 2026 – May 2028"
       },
       {
         "degree": "B.S. Data Science, Minor in Business",
         "school": "University of Michigan",
-        "period": "Aug 2023 – May 2027 (expected)"
+        "period": "Aug 2023 – May 2027"
       }
     ]
   },
@@ -21,55 +21,51 @@
       "role": "Research Assistant",
       "org": "CAD-AI Lab, Michigan Medicine Radiology",
       "period": "Dec 2024 - Present",
-      "description": "Fine-tuning clinical LLMs to extract information from bladder cancer records and combining clinical and imaging data for five-year survival research."
+      "description": "Building reinforcement learning environments for UniRG-CXR, an 8B vision-language model. Grader models and rules score report structure and clinical accuracy."
     },
     {
       "role": "Research Assistant Volunteer",
       "org": "Henry Ford Health (Orthopedics & Neurosurgery)",
       "period": "Sep 2021 - Present",
-      "description": "Contributed to peer-reviewed diversity research and LLM-assisted systematic review workflows in clinical research settings."
+      "description": "Researched gender and racial diversity in orthopedic medicine, contributing to three peer-reviewed publications, and built internal LLM pipelines for systematic literature reviews."
     },
     {
-      "role": "Software Development Engineer Intern",
+      "role": "SDE Intern",
       "org": "Amazon — Alexa AI",
       "period": "May 2026 - Jul 2026",
-      "description": "Built data pipelines to deploy and measure the impact of model changes in Alexa AI, and developed LLM agents that automated new-metric onboarding, cutting turnaround from roughly a month to a day."
+      "description": "Built a React and FastAPI pipeline to onboard evaluation metrics to an LLM agent benchmarking platform and moved config from SQL to JSON on AWS, cutting turnaround from 3–4 weeks to 1–2 days."
     },
     {
-      "role": "Machine Learning Intern",
+      "role": "ML Intern",
       "org": "Trinity Health",
       "period": "Jan 2025 - Dec 2025",
-      "description": "Built machine learning tools to flag potential billing and coding issues in primary care."
+      "description": "Built ML models to audit billing compliance across >$20M ARR in primary care and generative AI pipelines to flag miscoding risk across millions of patient notes."
     },
     {
       "role": "Research Assistant",
       "org": "Aton Lab, University of Michigan",
       "period": "Sep 2023 - Dec 2024",
-      "description": "Conducted wet-lab and analysis work on sleep and memory consolidation models, including data collection and experimental support."
+      "description": "Collected and analyzed data on how sleep affects memory consolidation in mice."
     },
     {
       "role": "AI Automation Engineering Intern",
       "org": "Protera Health",
       "period": "May 2024 - Aug 2024",
-      "description": "Built Python workflows to collect and organize data for outreach."
-    },
-    {
-      "role": "Data Analyst",
-      "org": "Protera Health",
-      "period": "May 2023 - Aug 2023",
-      "description": "Managed media/data operations and VBA-supported processing workflows for health content and platform datasets."
+      "description": "Built Python and generative AI pipelines with Google Search to process 1,000+ records for lead categorization and outreach."
     }
   ],
   "leadership": [
     {
       "role": "President",
-      "org": "Michigan Data Science Team (MDST)",
-      "description": "Lead one of the largest student data science organizations in the country, overseeing projects, education, and partnerships."
+      "org": "Michigan Data Science Team",
+      "period": "Apr 2026 - Present",
+      "description": "Leading organization-wide strategy across onboarding, education, and project initiatives."
     },
     {
-      "role": "VP of Technology",
+      "role": "Vice President of Technology",
       "org": "Blueprints for Pangaea",
-      "description": "Directed data strategy and technology initiatives for a nonprofit focused on medical device redistribution."
+      "period": "Dec 2024 - Present",
+      "description": "Leading the inaugural technology team and internal tooling rollouts across 12 chapters nationwide."
     }
   ],
   "contact": {
@@ -93,9 +89,9 @@
   },
   "cv": {
     "href": "/cv/russell-day-cv.pdf",
-    "label": "CV (PDF)"
+    "label": "CV"
   },
   "footer": {
-    "label": "Updated Nov 2026"
+    "label": ""
   }
 }

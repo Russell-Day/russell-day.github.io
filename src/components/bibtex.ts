@@ -52,9 +52,15 @@ export function bibtex(item: Publication, group: string): string | null {
     if (!m) return null;
     type = 'inproceedings';
     fields.push(['booktitle', m[1]], ['series', 'Proc. SPIE'], ['volume', m[2]], ['address', m[3]]);
-  } else if (/podium|poster/i.test(group)) {
+  } else if (item.kind === 'podium' || item.kind === 'poster' || /podium|poster/i.test(group)) {
     type = 'misc';
-    fields.push(['howpublished', venue], ['note', group.replace(/s$/, '')]);
+    const note =
+      item.kind === 'podium'
+        ? 'Podium presentation'
+        : item.kind === 'poster'
+          ? 'Poster presentation'
+          : group.replace(/s$/, '');
+    fields.push(['howpublished', venue], ['note', note]);
   } else {
     return null;
   }

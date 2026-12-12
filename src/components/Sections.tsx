@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent
 import { Check, Copy, Plus, X } from '@phosphor-icons/react';
 import { bibtex } from './bibtex';
 import { honours, projects, publications, siteConfig } from './config';
-import { authorParts, cv, isExternal, linkKind, tidy } from './content';
-import { holdLight, useCopy } from './hooks';
+import { authorParts, isExternal, linkKind, shortAuthors, tidy } from './content';
+import { announce, holdLight, useCopy } from './hooks';
 import type { Project, Publication } from './types';
 
 /** Opens off-site links and files in a new tab; in-page links stay. */
@@ -23,9 +23,11 @@ function Dest({ href, children }: { href: string; children: React.ReactNode }) {
 }
 
 function Authors({ authors }: { authors: string }) {
+  if (!authors.trim()) return null;
+  const shown = tidy(shortAuthors(authors));
   return (
     <p className="sub">
-      {authorParts(tidy(authors)).map((part, i) =>
+      {authorParts(shown).map((part, i) =>
         part.self ? <strong key={i}>{part.text}</strong> : <span key={i}>{part.text}</span>,
       )}
     </p>
@@ -38,15 +40,15 @@ const projectId = (p: Project) => `project-${p.title.toLowerCase().replace(/[^a-
 /** The project whose own citations name this publication, if any. */
 const relatedProject = (item: Publication) => projects.find((p) => p.citations?.some((c) => c.includes(item.title)));
 
-/** The citation exactly as the page shows it, in author (year) order. */
+/** The citation with the full exact author list, in author (year) order. */
 function citation(item: Publication) {
   const url = item.href ? new URL(item.href, 'https://russellday.dev').href : '';
   const venue = tidy(item.venue);
   return `${tidy(item.authors)} (${item.year}). ${tidy(item.title)}. ${venue}${/\.$/.test(venue) ? '' : '.'}${url ? ` ${url}` : ''}`;
 }
 
-/** Clipboard text: plain spaces, no invisible joiners. */
-const plain = (text: string) => text.replace(/\u2060/g, '').replace(/\u00a0/g, ' ');
+/** Clipboard text: plain spaces and ASCII hyphens, no invisible joiners. */
+const plain = (text: string) => text.replace(/\u2060/g, '').replace(/\u00a0/g, ' ').replace(/\u2011/g, '-');
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -61,6 +63,13 @@ function showProject(id: string, behavior: ScrollBehavior) {
   return el;
 }
 
+/** Focuses the project's primary interactive control (or the project container). */
+function focusProject(el: HTMLElement | null) {
+  if (!el) return;
+  const target = el.querySelector<HTMLElement>('summary, .project-links a, .org-link') ?? el;
+  target.focus({ preventScroll: true });
+}
+
 /**
  * Related project: a real history step, so Back returns to the paper. The
  * paper's entry remembers the scroll position and which link was followed.
@@ -70,15 +79,11 @@ function openProject(e: MouseEvent<HTMLAnchorElement>, id: string) {
   // Let Ctrl/Cmd/Shift-click and middle-click open a new tab or window.
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
-  // This entry is now the paper's place: drop any project it was opened as,
-  // so Back returns here rather than to that project.
   const state = { ...(history.state ?? {}) } as { project?: string };
   delete state.project;
   history.replaceState({ ...state, back: { y: window.scrollY, from: e.currentTarget.id } }, '');
   history.pushState({ project: id }, '', `#${id}`);
-  showProject(id, still() ? 'instant' : 'smooth')
-    ?.querySelector<HTMLElement>('summary')
-    ?.focus({ preventScroll: true });
+  focusProject(showProject(id, still() ? 'instant' : 'smooth'));
 }
 
 /** Input that means the reader has taken over the scroll position. */
@@ -86,11 +91,7 @@ const TAKE_OVER = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
 
 /**
  * Back and Forward between a paper and its project, and an address with a
- * #fragment opened cold (a shared #project-… link, or #work). The browser's
- * own jump can't open a project or light it, and fonts shift the layout
- * after it: place it, and place it again while fonts settle the layout,
- * until the reader takes over. A spot the browser has already restored (a
- * reload) is kept.
+ * #fragment opened cold (a shared #project-… link, or #projects).
  */
 function useHistoryAndHash() {
   useEffect(() => {
@@ -100,9 +101,7 @@ function useHistoryAndHash() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         if (s?.project) {
-          showProject(s.project, 'instant')
-            ?.querySelector<HTMLElement>('summary')
-            ?.focus({ preventScroll: true });
+          focusProject(showProject(s.project, 'instant'));
         } else if (s?.back) {
           window.scrollTo({ top: s.back.y, behavior: 'instant' });
           const from = document.getElementById(s.back.from);
@@ -131,14 +130,11 @@ function useHistoryAndHash() {
       const el = document.getElementById(id);
       if (!el || showProject(id, 'instant')) return;
       el.scrollIntoView({ block: 'start', behavior: 'instant' });
-      holdLight(el.querySelector<HTMLElement>('[data-entry]'));
+      holdLight(el.querySelector<HTMLElement>('[data-entry]'), true, el.id);
     };
-    // The page arrives prerendered, so the browser may already have scrolled to
-    // the fragment by itself; only a reload or Back/Forward keeps its own spot.
     const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
     const restored = nav?.type === 'reload' || nav?.type === 'back_forward';
     if (id) {
-      // A frame first, so the reading light is listening.
       frame = requestAnimationFrame(() => {
         if (!document.getElementById(id) || (restored && window.scrollY !== 0)) return;
         place();
@@ -167,16 +163,24 @@ function CopyButton({
   label,
   text,
   message,
-  source,
+  onFailed,
 }: {
   label: string;
   text: string;
   message: string;
-  source?: () => Element | null;
+  onFailed?: (text: string) => void;
 }) {
   const { state, copy } = useCopy();
   return (
-    <button type="button" className="cite-copy" data-state={state} onClick={() => copy(text, message, source?.())}>
+    <button
+      type="button"
+      className="cite-copy"
+      data-state={state}
+      onClick={async () => {
+        const ok = await copy(text, message);
+        if (!ok) onFailed?.(text);
+      }}
+    >
       <span className="swap" aria-hidden="true">
         <Copy className="swap-a" size={16} weight="bold" />
         <Check className="swap-b" size={16} weight="bold" />
@@ -191,30 +195,44 @@ function CopyButton({
   );
 }
 
-function Cite({ item, group, id, onKeyDown }: { item: Publication; group: string; id: string; onKeyDown: (e: KeyboardEvent) => void }) {
-  const textRef = useRef<HTMLParagraphElement>(null);
-  const text = citation(item);
+/**
+ * Compact citation controls right below the entry metadata without echoing
+ * the full author list. On clipboard failure, reveals selectable text.
+ */
+function Cite({
+  item,
+  group,
+  id,
+  onKeyDown,
+}: {
+  item: Publication;
+  group: string;
+  id: string;
+  onKeyDown: (e: KeyboardEvent) => void;
+}) {
+  const [fallback, setFallback] = useState<string | null>(null);
+  const fallbackRef = useRef<HTMLPreElement>(null);
+  const text = plain(citation(item));
   const bib = bibtex(item, group);
-  const project = relatedProject(item);
+
+  useEffect(() => {
+    if (fallback && fallbackRef.current) {
+      window.getSelection()?.selectAllChildren(fallbackRef.current);
+      announce('Copy did not work. The text is selected, ready to copy.');
+    }
+  }, [fallback]);
+
   return (
     <div className="cite" id={id} onKeyDown={onKeyDown}>
-      <p className="cite-text" ref={textRef}>
-        {text}
-      </p>
       <div className="cite-actions">
-        <CopyButton label="Copy citation" text={plain(text)} message="Citation copied" source={() => textRef.current} />
-        {bib && <CopyButton label="Copy BibTeX" text={bib} message="BibTeX copied" />}
-        {project && (
-          <a
-            className="cite-link"
-            id={`${id}-related`}
-            href={`#${projectId(project)}`}
-            onClick={(e) => openProject(e, projectId(project))}
-          >
-            Related project: {project.title}
-          </a>
-        )}
+        <CopyButton label="Copy citation" text={text} message="Citation copied" onFailed={setFallback} />
+        {bib && <CopyButton label="Copy BibTeX" text={bib} message="BibTeX copied" onFailed={setFallback} />}
       </div>
+      {fallback && (
+        <pre className="cite-fallback" ref={fallbackRef}>
+          {fallback}
+        </pre>
+      )}
     </div>
   );
 }
@@ -223,6 +241,7 @@ function PublicationEntry({ item, group, citable }: { item: Publication; group: 
   const [open, setOpen] = useState(false);
   const id = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const project = relatedProject(item);
   // Escape closes the citation and hands focus back to its button.
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !open) return;
@@ -230,7 +249,6 @@ function PublicationEntry({ item, group, citable }: { item: Publication; group: 
     setOpen(false);
     toggleRef.current?.focus();
   };
-  // The title comes first in the tab order; the grid puts Cite beside the year.
   return (
     <li className={citable ? 'entry pub has-cite' : 'entry pub'} data-entry>
       <span className="meta">{item.year}</span>
@@ -238,6 +256,18 @@ function PublicationEntry({ item, group, citable }: { item: Publication; group: 
         <p className="title">{item.href ? <Dest href={item.href}>{tidy(item.title)}</Dest> : tidy(item.title)}</p>
         <Authors authors={item.authors} />
         <p className="sub venue">{tidy(item.venue)}</p>
+        {project && (
+          <p className="pub-project">
+            <a
+              className="cite-link"
+              id={`${id}-related`}
+              href={`#${projectId(project)}`}
+              onClick={(e) => openProject(e, projectId(project))}
+            >
+              Project: {project.title}
+            </a>
+          </p>
+        )}
       </div>
       {citable && (
         <>
@@ -248,7 +278,11 @@ function PublicationEntry({ item, group, citable }: { item: Publication; group: 
             aria-label={`Cite: ${plain(tidy(item.title))}`}
             aria-expanded={open}
             aria-controls={id}
-            onClick={() => setOpen((o) => !o)}
+            onClick={(e) => {
+              const next = !open;
+              setOpen(next);
+              if (next) holdLight(e.currentTarget.closest<HTMLElement>('[data-entry]'));
+            }}
             onKeyDown={onKeyDown}
           >
             Cite
@@ -261,26 +295,29 @@ function PublicationEntry({ item, group, citable }: { item: Publication; group: 
   );
 }
 
+function isCitable(item: Publication, group: string) {
+  if (!item.authors.trim()) return false;
+  if (item.kind === 'talk' || item.kind === 'panel') return false;
+  if (/manuscript|review|invited|panel/i.test(group)) return false;
+  return true;
+}
+
 export function Research() {
   return (
     <section id="research" className="section" aria-labelledby="research-title">
       <div className="section-head">
-        <h2 id="research-title">Publications &amp; talks</h2>
-        <a className="head-link" href={cv.href} target="_blank" rel="noreferrer">
-          Full list in my {cv.label}
-        </a>
+        <h2 id="research-title">Research</h2>
       </div>
       {publications.map((group) => (
         <div className="group" key={group.group}>
           <h3 className="group-title">{group.group}</h3>
           <ol className="entries">
             {group.items.map((item) => (
-              // Talks and panels are not citable works; everything else gets Cite.
               <PublicationEntry
                 key={item.title}
                 item={item}
                 group={group.group}
-                citable={!/invited|panel/i.test(group.group)}
+                citable={isCitable(item, group.group)}
               />
             ))}
           </ol>
@@ -290,60 +327,50 @@ export function Research() {
   );
 }
 
-// Plainer lines for the three lead projects and two margin notes, approved by
-// Russell on 2026-09-24 (commit 915ec29).
-const lead = [0, 3, 1];
-const shortLine: Record<string, string> = {
-  [projects[0].title]: 'Fine-tuning a small language model to extract survival predictors from bladder cancer records.',
-  [projects[3].title]: 'Turning photos of donated medical supplies into reviewable inventory records.',
-  [projects[1].title]: 'Helping researchers find relevant papers with less manual screening.',
-};
-const marginNote: Record<string, string> = {
-  [projects[3].title]:
-    'A photo is a much easier starting point than an empty spreadsheet. The workflow turns incoming donations into records that the team can review.',
-  [projects[1].title]:
-    'The goal is less repetitive screening. Reviewers still get to inspect the decisions and resolve borderline papers.',
-};
-const ordered = [...lead.map((i) => projects[i]), ...projects.filter((_, i) => !lead.includes(i))];
-
 function ProjectEntry({ project }: { project: Project }) {
-  const links = project.detailLinks?.length
-    ? project.detailLinks
-    : [{ label: 'Read the project', href: project.link, description: '' }];
+  const links = project.detailLinks ?? [];
   return (
-    <li className="entry project" data-entry id={projectId(project)}>
+    <li className="entry project" data-entry id={projectId(project)} tabIndex={-1}>
       <p className="meta metric">
         <span className="metric-value">{project.metric}</span>
         <span className="metric-label">{project.metricLabel}</span>
       </p>
       <div className="body">
-        <p className="org">{project.org}</p>
         <h3 className="title">{project.title}</h3>
-        <p className="desc">{shortLine[project.title] ?? project.description}</p>
-        <details className="more">
-          <summary>
-            Details
-            <Plus className="more-icon" size={16} weight="bold" aria-hidden="true" />
-          </summary>
-          <div className="more-body">
-            {marginNote[project.title] && <p className="note">{marginNote[project.title]}</p>}
-            {project.detailSummary && <p>{project.detailSummary}</p>}
-            {project.detailBullets?.length ? (
+        <p className="sub org">
+          {links.length === 0 && project.link ? (
+            <a className="org-link" href={project.link} {...out(project.link)}>
+              {project.org}
+            </a>
+          ) : (
+            project.org
+          )}
+        </p>
+        <p className="desc">{tidy(project.description)}</p>
+        {links.length > 0 && (
+          <p className="project-links">
+            {links.map((l) => (
+              <Dest key={l.href + l.label} href={l.href}>
+                {l.label}
+              </Dest>
+            ))}
+          </p>
+        )}
+        {project.detailBullets?.length ? (
+          <details className="more">
+            <summary>
+              Details
+              <Plus className="more-icon" size={16} weight="bold" aria-hidden="true" />
+            </summary>
+            <div className="more-body">
               <ul>
                 {project.detailBullets.map((b) => (
-                  <li key={b}>{b}</li>
+                  <li key={b}>{tidy(b)}</li>
                 ))}
               </ul>
-            ) : null}
-            <p className="links">
-              {links.map((l) => (
-                <Dest key={l.href + l.label} href={l.href}>
-                  {l.label}
-                </Dest>
-              ))}
-            </p>
-          </div>
-        </details>
+            </div>
+          </details>
+        ) : null}
       </div>
     </li>
   );
@@ -352,12 +379,12 @@ function ProjectEntry({ project }: { project: Project }) {
 export function Work() {
   useHistoryAndHash();
   return (
-    <section id="work" className="section" aria-labelledby="work-title">
+    <section id="projects" className="section" aria-labelledby="projects-title">
       <div className="section-head">
-        <h2 id="work-title">Selected projects</h2>
+        <h2 id="projects-title">Projects</h2>
       </div>
       <ol className="entries">
-        {ordered.map((p) => (
+        {projects.map((p) => (
           <ProjectEntry key={p.title} project={p} />
         ))}
       </ol>
@@ -385,37 +412,31 @@ export function Experience() {
       </ol>
       <div className="group">
         <h3 className="group-title">Leadership</h3>
-        <ul className="plain">
+        <ul className="plain leadership">
           {siteConfig.leadership.map((item) => (
             <li key={item.org}>
-              <span className="meta" aria-hidden="true" />
+              <span className="meta">{tidy(item.period)}</span>
               <p>
-                <strong>{item.role}</strong>, {item.org}
+                <strong>{item.org}</strong>
+                <span className="sub">{item.role}</span>
               </p>
             </li>
           ))}
         </ul>
       </div>
-    </section>
-  );
-}
-
-export function Honours() {
-  return (
-    <section id="honours" className="section" aria-labelledby="honours-title">
-      <div className="section-head">
-        <h2 id="honours-title">Honours</h2>
+      <div className="group">
+        <h3 className="group-title">Honors, University of Michigan</h3>
+        <ul className="plain">
+          {honours.map((item) => (
+            <li key={item.title}>
+              <span className="meta">{tidy(item.date)}</span>
+              <p>
+                <strong>{item.title}</strong>
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="plain">
-        {honours.map((item) => (
-          <li key={item.title}>
-            <span className="meta">{tidy(item.date)}</span>
-            <p>
-              <strong>{item.title}</strong>, {item.org}
-            </p>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -429,8 +450,7 @@ export function About() {
       <ul className="plain education">
         {siteConfig.about.education.map((item) => (
           <li key={item.degree}>
-            {/* A future end date already reads as expected; keeps the date column to one line. */}
-            <span className="meta">{tidy(item.period.replace(/\s*\(expected\)/, ''))}</span>
+            <span className="meta">{tidy(item.period)}</span>
             <p>
               <strong>{item.degree}</strong>
               <span className="sub">{item.school}</span>
@@ -440,15 +460,15 @@ export function About() {
       </ul>
       <div className="prose">
         <p>
-          I also like figuring out what I can run on my own hardware. I’m building Tedi, a personal assistant
-          that helps me organize my schedule, email, and tasks.
+          Outside lab work, I like seeing what I can run on my own hardware. I’m building Tedi, a personal assistant
+          for my schedule, email, and tasks.
         </p>
         <details className="aside">
           <summary>
             Tedi? Teddy?
             <Plus className="more-icon" size={16} weight="bold" aria-hidden="true" />
           </summary>
-          <p>Tedi is the assistant. Teddy is my small, fluffy, very hyper dog. Ollie, my other dog, is much more composed.</p>
+          <p>Teddy is my small, fluffy, very hyper dog. Ollie, my other dog, is much more composed.</p>
         </details>
         <p className="quiet">Away from the keyboard: probably working on a ramen broth.</p>
       </div>

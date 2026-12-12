@@ -2,167 +2,73 @@
   {
     "title": "Fine-Tuning a 3B Clinical LLM",
     "org": "CAD-AI Lab, Michigan Medicine Radiology",
-    "description": "Fine-tuned a 3B clinical LLM to extract survival predictors from post-cystectomy records with 96% accuracy on the study's defined extraction task.",
-    "link": "https://cattendee.abstractsonline.com/meeting/21232/presentation/3325",
+    "description": "LoRA-tuned a local 3B model on bladder cancer records, matching GPT-4 (94%) on extraction. Five-year survival prediction reached AUC 0.89 from model-extracted or manual data.",
+    "link": "https://doi.org/10.1117/12.3087747",
     "metric": "96%",
-    "metricLabel": "Extraction Accuracy",
+    "metricLabel": "Extraction accuracy",
     "tags": ["clinical nlp", "lora", "conference", "podium presentation"],
-    "detailSummary": "This research compares a small language model with GPT-4 for extracting survival predictors from bladder cancer records after cystectomy.",
     "detailBullets": [
-      "The 3B-parameter model achieved 96% accuracy on the study’s clinical information-extraction task, compared with 94% for GPT-4.",
-      "Used LoRA fine-tuning to structure predictors from post-cystectomy bladder-cancer records.",
-      "We also tested whether information extracted by the model supported five-year survival prediction as well as information extracted manually."
+      "Compared LoRA and full supervised fine-tuning under HIPAA constraints.",
+      "Combined extracted clinical predictors with imaging features in a multimodal five-year survival model."
     ],
     "detailLinks": [
       {
-        "label": "RSNA 2025 Podium Presentation",
-        "href": "https://cattendee.abstractsonline.com/meeting/21232/presentation/3325",
-        "description": "RSNA (Radiological Society of North America) hosts the largest global medical imaging meeting, with 50,000+ annual attendees across radiology, physics, and AI."
+        "label": "SPIE 2026 paper",
+        "href": "https://doi.org/10.1117/12.3087747",
+        "description": "Published SPIE Medical Imaging 2026 conference paper."
       },
       {
-        "label": "SPIE Medical Imaging 2026",
-        "href": "https://spie.org/medical-imaging/presentation/Lora-finetuning-of-a-small-3B-LLM-for-clinical-information/13930-146",
-        "description": "SPIE Medical Imaging is a leading technical conference for imaging science and AI translation in radiology and clinical workflows."
+        "label": "RSNA 2025 podium",
+        "href": "https://cattendee.abstractsonline.com/meeting/21232/presentation/3325",
+        "description": "RSNA Annual Conference podium presentation abstract."
       }
     ],
     "citations": [
-      "Day, R. G., Hadjiiski, L. M., Sun, D., Chan, H. P., Caoili, E. M., Cohan, R. H., Alva, A. S., Bruno, G., Zhou, C., Gulani, V. (2025). Performance Evaluation of a Fine Tuned Smaller Large Language Model (LLM) for Extracting Clinical Predictors of 5 Year Survival in Bladder Cancer Patients Post Cystectomy. RSNA Annual Conference, Chicago, IL.",
-      "Day, R. G., et al. (2026). LoRA Fine-Tuning of a Small 3B LLM for Clinical Information Extraction and Five-Year Survival Prediction in Bladder Cancer. SPIE Medical Imaging, Vancouver, Canada."
+      "Day, R. G., Hadjiiski, L., Sun, D., Chan, H. P., Caoili, E., Cohan, R. H., Alva, A., Bruno, G., Zhou, C., & Gulani, V. (2026). LoRA Fine-Tuning of a Small 3B LLM for Clinical Information Extraction and Five-Year Survival Prediction in Bladder Cancer. SPIE Medical Imaging: Imaging Informatics, Vancouver, Canada."
     ]
   },
   {
     "title": "Screening Papers for Systematic Reviews",
     "org": "Henry Ford Health",
-    "description": "Expanded an LLM-assisted literature-screening workflow to 3,200+ records, cutting the number requiring manual review by more than half.",
+    "description": "Internal LLM screening pipeline; compared four language models with human reviewers on 121 hand surgery papers.",
     "link": "/docs/streamling_systematic_reviews_AAHS.pdf",
-    "metric": ">50%",
-    "metricLabel": "Fewer records needing manual review",
+    "metric": "60%",
+    "metricLabel": "Less review time",
     "tags": ["systematic review", "llm pipeline", "conference", "manuscript in review"],
-    "detailSummary": "This workflow uses LLMs for first-pass paper triage, reducing manual screening burden while keeping inclusion and exclusion decisions available for human review. An expanded evaluation is currently under review.",
-    "detailBullets": [
-      "Expanded the original 121-record conference study to more than 3,200 literature records.",
-      "Reduced the set requiring manual review by more than half through model-guided inclusion and exclusion decisions.",
-      "Kept structured decision logs so reviewers could inspect results and resolve borderline papers rather than treating the model as the final reviewer."
-    ],
     "detailLinks": [
       {
-        "label": "AAHS Poster PDF",
+        "label": "AAHS poster",
         "href": "/docs/streamling_systematic_reviews_AAHS.pdf",
         "description": "Direct poster PDF from the AAHS presentation on LLM-assisted screening for hand surgery systematic reviews."
       }
     ],
     "citations": [
-      "Day, R.G., Dunaway, C., Chen, Z., Gudi, M., Day, C.S. (2025). Leveraging Artificial Intelligence Models to Streamline Systematic Reviews in Hand Surgery. Poster presentation, AAHS Annual Conference, Waikoloa, HI."
+      "Day, R. G., Dunaway, C., Chen, Z., Gudi, M., & Day, C. S. (2025). Leveraging Artificial Intelligence Models to Streamline Systematic Reviews in Hand Surgery. AAHS Annual Conference, Waikoloa, HI."
     ]
   },
   {
     "title": "Subtype-First Breast Cancer Classification",
     "org": "Michigan Data Science Team",
-    "description": "Led a 10+ student team comparing direct benign/malignant training with a subtype-first approach that maps predicted tumor subtypes to the final binary label.",
+    "description": "Led a 10+ student team training a Vision Transformer on eight BreakHis tumor subtypes before mapping to benign or malignant.",
     "link": "/docs/comparing_machine_learning_models_for_classification.pdf",
-    "metric": "2-Stage",
-    "metricLabel": "Training Strategy",
+    "metric": "0.989",
+    "metricLabel": "Test AUC",
     "tags": ["computer vision", "vit", "breakhis", "medical imaging"],
-    "detailSummary": "Instead of training only on benign and malignant labels, the models first learned the eight tumor subtypes. Each predicted subtype was then mapped deterministically to its benign or malignant class; subtype accuracy itself was not the final endpoint.",
-    "detailBullets": [
-      "Compared direct binary training with subtype-first training on the BreakHis histopathology dataset.",
-      "On the internal test split, subtype-first training improved binary accuracy by 23.7 percentage points for Bag of Visual Words and 11.2 points for the CNN.",
-      "The subtype-first ViT reported 98.9% binary accuracy and 0.989 AUC on the study split; external validation is still needed to assess generalizability."
-    ],
     "detailLinks": [
       {
-        "label": "Project PDF",
+        "label": "Project summary",
         "href": "/docs/comparing_machine_learning_models_for_classification.pdf",
         "description": "Direct PDF summary for the subtype-first breast-cancer classification project."
       }
     ]
   },
   {
-    "title": "Medical Supply Cataloging from Photos",
+    "title": "Medical Supply Inventory Automation",
     "org": "Blueprints for Pangaea",
-    "description": "Built an AI-assisted intake pipeline that identifies donated medical supplies from photos and converts shipping-box images into structured inventory records.",
+    "description": "Led a team of five that improved inventory efficiency by 50% and tracks over $100k of medical supplies annually across global relief shipments.",
     "link": "https://www.blueprintsforpangaea.org/",
-    "metric": "37.7K+",
-    "metricLabel": "Items tracked through Jul 2026",
-    "tags": ["computer vision", "openai agent sdk", "python", "nonprofit"],
-    "detailSummary": "Blueprints for Pangaea redistributes surplus medical supplies to communities with limited access. This system reduces repetitive cataloging by turning photos of incoming donations into standardized item records for chapter teams.",
-    "detailBullets": [
-      "Implemented automated product naming from photos using Python, the OpenAI Agent SDK, and API integrations.",
-      "Turned donation-box snapshots into structured inventory records for review instead of requiring every field to be entered from scratch.",
-      "Integrated the workflow with internal inventory tooling that has tracked more than 37,700 items through Jul 2026."
-    ],
-    "detailLinks": [
-      {
-        "label": "Blueprints for Pangaea",
-        "href": "https://www.blueprintsforpangaea.org/",
-        "description": "Blueprints for Pangaea connects surplus medical supply sources with global health partners to reduce waste and expand access to care."
-      }
-    ]
-  },
-  {
-    "title": "Automated Item Pricing",
-    "org": "Blueprints for Pangaea",
-    "description": "Developed a valuation pipeline that compares identified medical supplies across market sources to produce consistent, reviewable fair-market estimates.",
-    "link": "https://www.blueprintsforpangaea.org/",
-    "metric": "$1M+",
-    "metricLabel": "Annual Supply Value",
-    "tags": ["data pipeline", "apps script", "python", "operations"],
-    "detailSummary": "Consistent valuation helps the nonprofit report the scale of redistributed supplies to partners and donors. This pipeline standardizes market comparisons while leaving final values reviewable by the operations team.",
-    "detailBullets": [
-      "Automated pricing normalization by looking up identified items across market sources using Apps Script and Python.",
-      "Supports valuation and reporting for more than $1M in supplies redistributed annually.",
-      "Blueprints for Pangaea has redistributed approximately $10M in medical supplies over its lifetime."
-    ],
-    "detailLinks": [
-      {
-        "label": "Blueprints for Pangaea",
-        "href": "https://www.blueprintsforpangaea.org/",
-        "description": "Blueprints for Pangaea connects surplus medical supply sources with global health partners to reduce waste and expand access to care."
-      }
-    ]
-  },
-  {
-    "title": "Inventory Management Case Study",
-    "org": "Blueprints for Pangaea",
-    "description": "Completed a one-time inventory analytics case study that identified operational bottlenecks and informed medical-supply redistribution planning.",
-    "link": "https://russellday.dev/blueprints_inventory_case_study_07042024/",
-    "metric": "12K+",
-    "metricLabel": "Items Analyzed",
-    "tags": ["analytics", "streamlit", "dashboard", "operations"],
-    "detailSummary": "This one-time case study examined more than 12,000 inventory records to understand donation patterns, surface operational inefficiencies, and inform redistribution decisions.",
-    "detailBullets": [
-      "Built interactive views for donation volume, inventory composition, and supply movement.",
-      "Analyzed more than 12,000 item records to identify patterns and operational bottlenecks.",
-      "Presented findings and technology recommendations to support redistribution planning across partner sites."
-    ],
-    "detailLinks": [
-      {
-        "label": "Inventory Case Study",
-        "href": "https://russellday.dev/blueprints_inventory_case_study_07042024/",
-        "description": "Case study showing inventory analysis and technology decisions used to improve redistribution operations."
-      }
-    ]
-  },
-  {
-    "title": "Population Health Leaders",
-    "org": "Protera Health",
-    "description": "Engineered an automated web scraping pipeline to identify and catalog population health decision-makers across U.S. hospital systems, building a structured database for targeted outreach.",
-    "link": "https://russellday.dev/Scraping-for-Population-Health-Leaders/",
-    "metric": "500+",
-    "metricLabel": "Leaders Identified",
-    "tags": ["web scraping", "python", "population health", "data pipeline"],
-    "detailSummary": "This project converted fragmented public information about U.S. health-system leadership into a structured dataset for population-health outreach and research.",
-    "detailBullets": [
-      "Built a Python pipeline to discover and extract population-health leadership information from public web sources.",
-      "Normalized titles, organizations, and contact context into a consistent dataset.",
-      "Identified more than 500 relevant leaders while reducing repetitive manual research."
-    ],
-    "detailLinks": [
-      {
-        "label": "Scraping Write-Up",
-        "href": "https://russellday.dev/Scraping-for-Population-Health-Leaders/",
-        "description": "Project page for the population health leader scraping pipeline."
-      }
-    ]
+    "metric": "10,000+",
+    "metricLabel": "SKUs processed",
+    "tags": ["python", "automation", "nonprofit"]
   }
 ]

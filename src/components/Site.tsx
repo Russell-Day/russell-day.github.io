@@ -1,17 +1,17 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Check, Copy, Moon, X } from '@phosphor-icons/react';
-import { profileImage, siteConfig } from './config';
+import { Check, Copy, Moon, Sun, X } from '@phosphor-icons/react';
+import { profileImage } from './config';
 import { EMAIL, NAME, NAME_ZH, cv, github, linkedin, tidy } from './content';
 import { holdLight, useCopy, useMedia, usePassed, useReading, useTheme } from './hooks';
 import { pulseLamp } from './lamp';
-import { About, Experience, Honours, Research, Work } from './Sections';
+import { About, Experience, Research, Work } from './Sections';
 
 // Bearing light. 戴光 means "bearing light": the motif is used twice and no
-// more. 光 is amber in the name, and one thing is lit: the "Now" block at
-// rest, then the entry being read (the one at the middle of the screen, or the
-// one you hover, focus or tap). Everything that moves is that light: the lamp
-// travelling between entries, the glow under the pointer, the evening switch,
-// and 光 itself when you touch the name.
+// more. 光 is amber in the name, and one thing is lit: the current-work block
+// at rest, then the entry being read (the one at the middle of the screen, or
+// the one you hover, focus or tap). Everything that moves is that light: the
+// lamp travelling between entries, the glow under the pointer, the evening
+// switch, and 光 itself when you touch the name.
 
 /** The Chinese name (戴光佑) with 光 ("light") picked out. */
 function ZhName({ className, lit = true }: { className?: string; lit?: boolean }) {
@@ -91,7 +91,7 @@ function CopyEmail() {
   return (
     <button
       type="button"
-      className="icon-btn"
+      className="cite-copy email-copy"
       aria-label={state === 'failed' ? 'Copy failed. Copy email address' : 'Copy email address'}
       data-state={state}
       onClick={(e) => {
@@ -102,9 +102,14 @@ function CopyEmail() {
       }}
     >
       <span className="swap" aria-hidden="true">
-        <Copy className="swap-a" size={18} weight="bold" />
-        <Check className="swap-b" size={18} weight="bold" />
-        <X className="swap-c" size={18} weight="bold" />
+        <Copy className="swap-a" size={16} weight="bold" />
+        <Check className="swap-b" size={16} weight="bold" />
+        <X className="swap-c" size={16} weight="bold" />
+      </span>
+      <span className="label-swap">
+        <span className={state === 'idle' ? 'is-on' : undefined}>Copy</span>
+        <span className={state === 'copied' ? 'is-on' : undefined}>Copied</span>
+        <span className={state === 'failed' ? 'is-on' : undefined}>Copy failed</span>
       </span>
     </button>
   );
@@ -113,31 +118,23 @@ function CopyEmail() {
 // The build prerenders this page on the server, where layout effects can't run.
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const SECTIONS = ['research', 'work', 'experience', 'honours', 'about', 'contact'];
+const SECTIONS = ['research', 'projects', 'experience', 'about', 'contact'];
 
-// Nav items and the sections each one covers.
-const NAV: { id: string; label: string; covers: string[] }[] = [
-  { id: 'research', label: 'Research', covers: ['research'] },
-  { id: 'work', label: 'Work', covers: ['work'] },
-  { id: 'experience', label: 'Experience', covers: ['experience', 'honours'] },
-  { id: 'about', label: 'About', covers: ['about'] },
-  { id: 'contact', label: 'Contact', covers: ['contact'] },
+// Nav items match the section headings 1-to-1.
+const NAV: { id: string; label: string }[] = [
+  { id: 'research', label: 'Research' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
 ];
-
-const role = siteConfig.experience[0];
-// Now shows the degree in progress: the B.S. (the M.S. is the accelerated
-// program on top of it), without the minor.
-const degree =
-  siteConfig.about.education.find((d) => d.degree.startsWith('B.S.')) ?? siteConfig.about.education[0];
-const degreeName = degree.degree.split(',')[0];
-const degreeEnd = /–\s*(.+?)\s*\(expected\)/.exec(degree.period)?.[1];
 
 export default function Site() {
   const { evening, toggle } = useTheme();
   const nameRef = useRef<HTMLHeadingElement>(null);
   const pastName = usePassed(nameRef);
   const current = useReading(SECTIONS);
-  // The header brand shows 戴光佑 only from 1024px.
+  // Desktop header shows the scrolled brand + CV from 1024px.
   const wide = useMedia('(min-width: 1024px)');
   const navRef = useRef<HTMLElement>(null);
   const markRef = useRef<HTMLSpanElement>(null);
@@ -153,6 +150,7 @@ export default function Site() {
       const label = nav.querySelector<HTMLElement>('a[aria-current] .nav-label');
       if (!label || !label.offsetWidth) {
         mark.classList.remove('is-on');
+        mark.style.transform = '';
         return;
       }
       const fresh = !mark.classList.contains('is-on');
@@ -181,16 +179,26 @@ export default function Site() {
 
       <header className="bar">
         <div className="bar-in">
-          <a className="brand" href="#top" aria-label={`${NAME}, back to top`}>
+          <a
+            className={`brand${pastName ? ' is-shown' : ''}`}
+            href="#top"
+            aria-label={`${NAME}, back to top`}
+            aria-hidden={!pastName || undefined}
+            tabIndex={pastName ? 0 : -1}
+          >
             <span className="brand-en">{NAME}</span>
-            {/* On phone the brand row scrolls away, so only desktop shows 戴光佑 here. */}
-            {wide && <ZhName className={`brand-zh${pastName ? ' is-shown' : ''}`} />}
+            {wide && <ZhName className="brand-zh" />}
           </a>
           <nav className="nav" aria-label="Sections" ref={navRef}>
             {NAV.map((item) => {
-              const here = !!current && item.covers.includes(current);
+              const here = current === item.id;
               return (
-                <a key={item.id} href={`#${item.id}`} aria-current={here ? 'location' : undefined}>
+                <a
+                  key={item.id}
+                  className={item.id === 'contact' ? 'nav-contact' : undefined}
+                  href={`#${item.id}`}
+                  aria-current={here ? 'location' : undefined}
+                >
                   <span className="nav-label">{item.label}</span>
                 </a>
               );
@@ -206,10 +214,14 @@ export default function Site() {
               className="theme"
               onClick={toggle}
               aria-pressed={evening}
-              aria-label="Evening mode"
-              title="Evening mode"
+              aria-label={evening ? 'Switch to daylight mode' : 'Switch to evening mode'}
+              title={evening ? 'Daylight mode' : 'Evening mode'}
             >
-              <Moon size={16} weight={evening ? 'fill' : 'bold'} aria-hidden="true" />
+              {evening ? (
+                <Sun size={16} weight="bold" aria-hidden="true" />
+              ) : (
+                <Moon size={16} weight="bold" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -221,7 +233,7 @@ export default function Site() {
         </div>
         <section id="top" className="hero" aria-labelledby="name">
           <h1 id="name" className="name" ref={nameRef}>
-            <span className="name-en">{NAME.replace(/ (?=\S+$)/, "\u00a0")}</span> <Kindle />
+            <span className="name-en">{NAME.replace(/ (?=\S+$)/, '\u00a0')}</span> <Kindle />
           </h1>
           <span id="kindle-hint" hidden>
             Lights 光, the character for light
@@ -236,28 +248,20 @@ export default function Site() {
             fetchPriority="high"
           />
           <p className="intro">
-            Premed data science student at the University of Michigan, also in the accelerated M.S. in
-            computational medicine. I build machine learning that cuts the time clinicians and researchers spend on
-            repetitive work.
+            Premed data science student at the University of Michigan, pursuing an accelerated M.S. in Computational
+            Medicine and Bioinformatics. I work on clinical language models and medical imaging.
           </p>
           <div className="now" data-rest-light>
-            <p className="now-label">Now</p>
-            <ul>
-              <li>
-                {role.role}, {tidy(role.org)}
-              </li>
-              <li>
-                {degreeName}
-                {degreeEnd ? `, expected ${degreeEnd.replace(/ /g, '\u00a0')}` : ''}
-              </li>
-            </ul>
+            <p className="now-line">
+              {tidy('At Michigan Medicine’s CAD-AI Lab, I train a vision-language model to write chest X-ray reports.')}
+            </p>
           </div>
           <div className="actions">
             <a className="btn" href={`mailto:${EMAIL}`}>
               Email me
             </a>
             <span className="action-links">
-              <a href={cv.href} target="_blank" rel="noreferrer">
+              <a className="hero-cv" href={cv.href} target="_blank" rel="noreferrer">
                 {cv.label}
               </a>
               <a href={github.href} target="_blank" rel="noreferrer">
@@ -273,41 +277,23 @@ export default function Site() {
         <Research />
         <Work />
         <Experience />
-        <Honours />
         <About />
 
         <section id="contact" className="section contact" aria-labelledby="contact-title">
-          <div className="section-head">
-            <h2 id="contact-title">Say hello</h2>
-          </div>
-          <div className="prose">
-            <p>I’m happy to talk research, compare notes on running models, or hear what you’re building.</p>
+          <div className="contact-row">
+            <h2 id="contact-title">Contact</h2>
             <p className="email-row">
               <a className="email" href={`mailto:${EMAIL}`}>
                 {EMAIL}
               </a>
               <CopyEmail />
             </p>
-            <p className="contact-links">
-              <a href={linkedin.href} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-              <a href={github.href} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a href={cv.href} target="_blank" rel="noreferrer">
-                {cv.label}
-              </a>
-            </p>
           </div>
         </section>
       </main>
 
       <footer className="footer">
-        <p>
-          {NAME} · <ZhName lit={false} /> · {siteConfig.footer.label}
-        </p>
-        <a href="#top">Back to the top</a>
+        <a href="#top">Back to top</a>
       </footer>
       <p id="announce" className="sr-only" aria-live="polite" />
     </>
