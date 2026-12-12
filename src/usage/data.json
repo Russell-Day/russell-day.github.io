@@ -784,37 +784,37 @@
        {
         "effort": "low",
         "score": 54,
-        "tasks": 30.2,
-        "lo": 22.1,
-        "hi": 68.8
+        "tasks": 84.8,
+        "lo": 82.6,
+        "hi": 85.4
        },
        {
         "effort": "medium",
         "score": 56,
-        "tasks": 24.7,
-        "lo": 18,
-        "hi": 56.1
+        "tasks": 69.2,
+        "lo": 67.4,
+        "hi": 69.7
        },
        {
         "effort": "high",
         "score": 62,
-        "tasks": 10.3,
-        "lo": 7.5,
-        "hi": 23.5
+        "tasks": 29,
+        "lo": 28.2,
+        "hi": 29.2
        },
        {
         "effort": "xhigh",
         "score": 62,
-        "tasks": 6.3,
-        "lo": 4.6,
-        "hi": 14.4
+        "tasks": 17.7,
+        "lo": 17.3,
+        "hi": 17.9
        },
        {
         "effort": "max",
         "score": 65,
-        "tasks": 3.5,
-        "lo": 2.6,
-        "hi": 8
+        "tasks": 9.9,
+        "lo": 9.6,
+        "hi": 10
        }
       ],
       "claude-opus-5-5": [
@@ -941,36 +941,36 @@
        {
         "effort": "low",
         "score": 54,
-        "tasks": 30.2,
-        "lo": 22.1,
+        "tasks": 60.5,
+        "lo": 55.8,
         "hi": 61.6
        },
        {
         "effort": "medium",
         "score": 56,
-        "tasks": 24.7,
-        "lo": 18,
+        "tasks": 49.4,
+        "lo": 45.5,
         "hi": 50.2
        },
        {
         "effort": "high",
         "score": 62,
-        "tasks": 10.3,
-        "lo": 7.5,
+        "tasks": 20.7,
+        "lo": 19.1,
         "hi": 21
        },
        {
         "effort": "xhigh",
         "score": 62,
-        "tasks": 6.3,
-        "lo": 4.6,
+        "tasks": 12.6,
+        "lo": 11.7,
         "hi": 12.9
        },
        {
         "effort": "max",
         "score": 65,
-        "tasks": 3.5,
-        "lo": 2.6,
+        "tasks": 7.1,
+        "lo": 6.5,
         "hi": 7.2
        }
       ],
@@ -1113,37 +1113,37 @@
        {
         "effort": "low",
         "score": 54,
-        "tasks": 60.5,
-        "lo": 44.2,
-        "hi": 138
+        "tasks": 170,
+        "lo": 165,
+        "hi": 171
        },
        {
         "effort": "medium",
         "score": 56,
-        "tasks": 49.3,
-        "lo": 36,
-        "hi": 112
+        "tasks": 138,
+        "lo": 135,
+        "hi": 139
        },
        {
         "effort": "high",
         "score": 62,
-        "tasks": 20.6,
-        "lo": 15.1,
-        "hi": 47
+        "tasks": 57.9,
+        "lo": 56.4,
+        "hi": 58.3
        },
        {
         "effort": "xhigh",
         "score": 62,
-        "tasks": 12.6,
-        "lo": 9.2,
-        "hi": 28.8
+        "tasks": 35.5,
+        "lo": 34.5,
+        "hi": 35.7
        },
        {
         "effort": "max",
         "score": 65,
-        "tasks": 7.1,
-        "lo": 5.2,
-        "hi": 16.1
+        "tasks": 19.8,
+        "lo": 19.3,
+        "hi": 20
        }
       ],
       "claude-opus-5-5": [

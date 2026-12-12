@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  baseName, buildData, callDollars, effortOf, effortsFor, fitValue, groupWindows, logModelToSlug,
+  baseName, buildData, callDollars, effortOf, effortsFor, fitValue, groupWindows, jointFit, logModelToSlug,
   measureWindow, meterCost, modelChecks, modelValue, resolveWindow, tasksPer, wQuantile,
 } from "./lib.mjs";
 import { trimRow } from "./aa.mjs";
@@ -64,6 +64,29 @@ test("measureWindow restarts after an early reset and sums dollars inside", () =
   assert.equal(m.rise, 10);
   assert.equal(m.dollars, 5);
   assert.deepEqual(m.bySlug, { a: 3, b: 2 });
+});
+
+test("jointFit splits a shared meter between the named model and the others", () => {
+  // true rates: 1 point per $5 of "f", 1 point per $25 of anything else; one window, a reset, a drop.
+  const rows = [[10, 0], [0, 50], [20, 25], [5, 100], [15, 0], [0, 75], [30, 50]];
+  const win = [{ t: 0, pct: 0 }], events = [];
+  rows.forEach(([f, o], k) => {
+    const t = (k + 1) * 10;
+    if (f) events.push({ t: t - 5, dollars: f, slug: "f" });
+    if (o) events.push({ t: t - 4, dollars: o, slug: "o" });
+    win.push({ t, pct: win[win.length - 1].pct + f / 5 + o / 25 });
+  });
+  events.push({ t: 3, dollars: null, slug: "f" }); // unpriced: ignored
+  const second = [{ t: 100, pct: 50 }, { t: 110, pct: 40 }, { t: 120, pct: 44 }]; // a drop: that step skipped
+  events.push({ t: 115, dollars: 20, slug: "f" });
+  const fit = jointFit([win, second], events, "f", { boot: 50 });
+  assert.equal(fit.perPercent, 5);
+  assert.equal(fit.otherPerPercent, 25);
+  assert.equal(fit.windows, 2);
+  assert.equal(fit.steps, 8);
+  assert.equal(fit.slugSteps, 6);
+  assert.ok(fit.lo <= fit.perPercent && fit.perPercent <= fit.hi);
+  assert.equal(jointFit([win], events, "missing"), null);
 });
 
 test("fitValue: rise-weighted median inside its quartiles, pooled kept, mix", () => {

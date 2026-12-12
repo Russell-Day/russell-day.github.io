@@ -13,7 +13,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { meterCost, modelChecks, callDollars, fitValue, groupWindows, logModelToSlug, measureWindow } from "./lib.mjs";
+import { meterCost, modelChecks, callDollars, fitValue, groupWindows, jointFit, logModelToSlug, measureWindow } from "./lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const { includedUsage } = JSON.parse(fs.readFileSync(path.join(HERE, "../../src/usage/plans.json"), "utf8"));
@@ -84,6 +84,12 @@ function measureSource(db, src) {
     unpriced = events.filter((e) => e.dollars == null).length;
     const points = rows.map((r) => ({ t: ms(r.ts), pct: r.pct, reset: ms(r.reset) }));
     collect(groupWindows(points), events);
+  } else if (src.joint) {
+    // joint: a meter other models also move; fit the named model's share jointly (lib jointFit).
+    const s = src.snap[0];
+    const events = claudeCalls(db, src.calls.profile);
+    unpriced = events.filter((e) => e.dollars == null).length;
+    return { fit: jointFit(groupWindows(snapPoints(db, s, since)), events, src.joint), unpriced };
   } else {
     for (const s of src.snap) {
       const events = src.calls.agy ? agyCalls(db, s.inst) : claudeCalls(db, src.calls.profile, src.calls.slug);

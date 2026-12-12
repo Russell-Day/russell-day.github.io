@@ -164,6 +164,69 @@ export function fitValue(measures, { minRise = 10 } = {}) {
   };
 }
 
+// A meter that more than one model moves (Claude Ultra's "Weekly · Fable" also rises in hours when only
+// Opus runs). Pooling its whole rise onto one model's calls undercounts that model, so fit each
+// reading-to-reading step as rise = a x (slug dollars) + b x (other dollars), least squares, no
+// intercept. perPercent = 1 / a; lo/hi = quartiles of 1 / a over a seeded bootstrap of whole windows.
+// Steps across a reset, a drop or a saturated (100%) reading are skipped.
+export function jointFit(windows, events, slug, { boot = 400, seed = 7 } = {}) {
+  const calls = events.filter((e) => e.dollars != null).sort((a, b) => a.t - b.t);
+  const steps = [];
+  let i = 0, wi = 0;
+  for (const win of windows) {
+    wi++;
+    for (let k = 1; k < win.length; k++) {
+      const a = win[k - 1], b = win[k];
+      while (i > 0 && calls[i - 1].t > a.t) i--;
+      while (i < calls.length && calls[i].t <= a.t) i++;
+      let mine = 0, other = 0;
+      let j = i;
+      for (; j < calls.length && calls[j].t <= b.t; j++) (calls[j].slug === slug ? (mine += calls[j].dollars) : (other += calls[j].dollars));
+      i = j;
+      const rise = b.pct - a.pct;
+      if (rise < 0 || b.pct >= 100 || (mine === 0 && other === 0 && rise === 0)) continue;
+      steps.push({ t0: a.t, t1: b.t, rise, mine, other, w: wi });
+    }
+  }
+  const solve = (ss) => {
+    let s11 = 0, s12 = 0, s22 = 0, y1 = 0, y2 = 0;
+    for (const s of ss) { s11 += s.mine * s.mine; s12 += s.mine * s.other; s22 += s.other * s.other; y1 += s.mine * s.rise; y2 += s.other * s.rise; }
+    const det = s11 * s22 - s12 * s12;
+    if (!(Math.abs(det) > 1e-12)) return null;
+    return { a: (y1 * s22 - y2 * s12) / det, b: (s11 * y2 - s12 * y1) / det };
+  };
+  const mineSteps = steps.filter((s) => s.mine > 0);
+  const c = solve(steps);
+  if (!c || !(c.a > 0) || mineSteps.length < 3) return null;
+  let r = seed >>> 0;
+  const rand = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  const draws = [];
+  // Resample whole windows, not single steps: steps inside one window share a week's workload, so a
+  // step-level bootstrap would report a far tighter range than the data supports.
+  const groups = [...steps.reduce((m, s) => m.set(s.w, [...(m.get(s.w) || []), s]), new Map()).values()];
+  for (let n = 0; n < boot; n++) {
+    const pick = Array.from(groups, () => groups[Math.floor(rand() * groups.length)]).flat();
+    const d = solve(pick);
+    if (d && d.a > 0) draws.push({ v: 1 / d.a, w: 1 });
+  }
+  const dollars = mineSteps.reduce((x, s) => x + s.mine, 0);
+  return {
+    perPercent: round(1 / c.a, 4),
+    lo: round(wQuantile(draws, 0.25), 4),
+    hi: round(wQuantile(draws, 0.75), 4),
+    otherPerPercent: c.b > 0 ? round(1 / c.b, 4) : null,
+    windows: new Set(steps.map((s) => s.w)).size,
+    steps: steps.length,
+    slugSteps: mineSteps.length,
+    risePoints: round(steps.reduce((x, s) => x + s.rise, 0), 1),
+    dollars: round(dollars, 0),
+    from: steps.length ? new Date(steps[0].t0).toISOString().slice(0, 10) : null,
+    to: steps.length ? new Date(steps[steps.length - 1].t1).toISOString().slice(0, 10) : null,
+    mix: { [slug]: 1 },
+    method: "joint",
+  };
+}
+
 export const round = (x, d = 2) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
 
 // Tasks a plan's window covers: (dollars the full window buys x the model's share cap) / AA's

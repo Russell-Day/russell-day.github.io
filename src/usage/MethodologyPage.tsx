@@ -31,7 +31,7 @@ export default function MethodologyPage() {
             The estimate uses the median across periods, weighted by the size of each change.
             Multiply by 100 and divide by the adjusted cost of a benchmark question to get tasks per limit.
             The range uses the middle 50% of the weighted estimates. Activity missing from the token records
-            can make the limit look smaller.
+            can make the limit look smaller. Fable’s separate weekly limit is measured another way, described below.
           </p>
           <h2>When API prices differ from plan usage</h2>
           <p>
@@ -65,7 +65,11 @@ export default function MethodologyPage() {
             </li>
           </ul>
           <p>
-            Claude Fable 5.2 has a separate weekly limit on Max and Ultra.
+            Claude Fable 5.2 has a separate weekly limit on Max and Ultra. Other models also raise that meter,
+            so every change between readings, however small, is split between Fable’s token cost and the
+            other models’ cost in one least-squares fit, not a weighted median. The range comes from
+            resampling whole weeks. The readings cover only a few weeks, so this
+            estimate is rougher than its range suggests.
             Its weekly estimate uses the smaller of that limit and <a href={source('claude-fable')?.url}>half the plan’s weekly allowance</a>.
             The Max estimate assumes half the Ultra Fable limit. The 5-hour estimate also respects the weekly cap.
           </p>
