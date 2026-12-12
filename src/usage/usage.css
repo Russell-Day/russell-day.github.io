@@ -748,7 +748,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
   /* Phones: Reset sits against the drawer's padded aside, as before the sticky wrapper. */
   .u-side { position: relative; padding-top: 20px; }
   .u-side-in { position: static; }
-  .u-reset { top: 12px; }
+  .u-reset { top: 6px; }
   .u-model, .u-chip { min-height: 38px; }
 }
 
