@@ -46,14 +46,21 @@ header {
   border-bottom: 1px solid var(--line);
 }
 .mark {
-  font-weight: 700;
-  font-size: 21px;
-  letter-spacing: -1px;
-  gap: 11px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  letter-spacing: -0.6px;
+  gap: 12px;
 }
 .mark svg {
   width: 34px;
+  aspect-ratio: 1;
+  flex: none;
+}
+.mark rect {
   fill: var(--red);
+}
+.mark path {
+  fill: var(--paper);
 }
 nav,
 .links {

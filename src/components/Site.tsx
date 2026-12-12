@@ -1,5 +1,6 @@
 import { siteConfig, profileImage } from './config';
 import { Roles, Publications, ProjectLink, RelatedTalks } from './Sections';
+import { DAI_SEAL_PATH } from './seal';
 
 export default function Site() {
   return (
@@ -11,15 +12,11 @@ export default function Site() {
       </svg>
       <header id="top">
         <a className="mark" href="#top" aria-label="Russell G. Day home">
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <path id="ray" d="M16 0h4v36h-4z" />
-            <use href="#ray" transform="rotate(30 18 18)" />
-            <use href="#ray" transform="rotate(60 18 18)" />
-            <use href="#ray" transform="rotate(90 18 18)" />
-            <use href="#ray" transform="rotate(120 18 18)" />
-            <use href="#ray" transform="rotate(150 18 18)" />
+          <svg className="seal" viewBox="0 0 100 100" aria-hidden="true">
+            <rect width="100" height="100" rx="7" />
+            <path d={DAI_SEAL_PATH} />
           </svg>
-          RGD
+          <span>RGD</span>
         </a>
         <nav>
           <a href="#research">Research</a>
