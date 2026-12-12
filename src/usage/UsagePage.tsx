@@ -7,7 +7,7 @@ import { astra, data, source } from './common';
 import { UsageHeader } from './UsageHeader';
 import { chartPng, fileName, saveOrShare, warmFonts, type CardText, type ChartKind } from './png';
 import {
-  EFFORT_LABEL, EFFORT_SHORT, barAxis, barFade, barOrder, effortsIn, fmtTasks, fitTicks, logTicks, nearest, overlapping, rangeText, plansAt, spreadLabels, view,
+  EFFORT_LABEL, EFFORT_SHORT, barAxis, barFade, barOrder, effortsIn, fmtTasks, fitTicks, logTicks, nearest, overlapping, paretoFront, rangeText, plansAt, spreadLabels, view,
   xDomain, xScale, yDomain, yScale,
   type Effort, type Plan, type Selection, type Series, type WindowId,
 } from './chart';
@@ -52,7 +52,9 @@ interface Hover {
 }
 
 /** `fixedWidth` draws the chart at that width whatever its box (the PNG card's offscreen copy). */
-function Chart({ series, sel, highlight, empty, fixedWidth }: { series: Series[]; sel: Selection; highlight: string | null; empty?: string; fixedWidth?: number }) {
+function Chart({ series, sel, highlight, empty, fixedWidth, pareto = false }: {
+  series: Series[]; sel: Selection; highlight: string | null; empty?: string; fixedWidth?: number; pareto?: boolean;
+}) {
   const [wrapRef, measured] = useWidth<HTMLDivElement>(760);
   const width = fixedWidth ?? measured;
   const [picked, setHover] = useState<Hover | null>(null);
@@ -98,6 +100,12 @@ function Chart({ series, sel, highlight, empty, fixedWidth }: { series: Series[]
   const trace = traced && series.includes(traced) ? traced : null;
   const point = hover?.s.points[hover.i];
   const active = (s: Series) => hover ? matches.some((d) => d.s === s) : trace ? trace === s : highlight === s.model.id;
+  // The Pareto line, like Slopalytics': a dashed line through the frontier dots, the other models dimmed.
+  // Hovering, pinning or tracing a model takes over from the dimming while it lasts.
+  const front = pareto ? paretoFront(series) : [];
+  const onFront = new Set(front.map((f) => f.seriesId));
+  const frontDim = front.length > 0 && !(hover || highlight || trace);
+  const frontNames = series.filter((s) => onFront.has(s.model.id)).map((s) => s.model.name);
   function inspect(event: React.PointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>, pin = false) {
     if (pinned && hover && !pin) return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -121,7 +129,7 @@ function Chart({ series, sel, highlight, empty, fixedWidth }: { series: Series[]
         height={H}
         viewBox={`0 0 ${width} ${H}`}
         role="img"
-        aria-label={`Intelligence Index against tasks per ${per(sel.window)} for ${series.length} models on the $${sel.tier} plans. The table below lists every point.`}
+        aria-label={`Intelligence Index against tasks per ${per(sel.window)} for ${series.length} models on the $${sel.tier} plans. The table below lists every point.${front.length ? ` Pareto line shown: ${frontNames.join(', ')}.` : ''}`}
       >
         <g className="u-grid">
           {yt.map((v) => (
@@ -157,8 +165,9 @@ function Chart({ series, sel, highlight, empty, fixedWidth }: { series: Series[]
           const ly = labelY[s.model.id];
           const path = s.points.map((p) => `${x(p.tasks)},${y(p.score)}`).join(' ');
           const dim = (hover || highlight || trace) && !active(s);
+          const fade = frontDim ? (onFront.has(s.model.id) ? ' is-front' : ' is-off-front') : '';
           return (
-            <g key={s.model.id} data-model={s.model.id} className={`u-series${dim ? ' is-dim' : ''}`} style={{ color: col }}>
+            <g key={s.model.id} data-model={s.model.id} className={`u-series${dim ? ' is-dim' : ''}${fade}`} style={{ color: col }}>
               <polyline fill="none" stroke="var(--bg)" strokeWidth={4.2} strokeLinejoin="round" points={path} />
               <polyline fill="none" stroke="currentColor" strokeWidth={active(s) ? 2.7 : 1.95} strokeLinejoin="round" strokeLinecap="round" points={path} />
               <polyline className="u-leader" fill="none" stroke="currentColor" points={`${end.px + 6},${end.y} ${plotRight + 4},${ly} ${plotRight + 8},${ly}`} />
@@ -173,6 +182,16 @@ function Chart({ series, sel, highlight, empty, fixedWidth }: { series: Series[]
             </g>
           );
         })}
+        {front.length > 0 && (
+          <g className="u-front" aria-hidden="true">
+            <path className="u-pareto" d={front.map((f, i) => `${i ? 'L' : 'M'}${x(f.tasks)} ${y(f.score)}`).join('')} />
+            {front.map((f) => {
+              const s = series.find((t) => t.model.id === f.seriesId)!;
+              return <circle key={`${f.seriesId}-${f.effort}`} cx={x(f.tasks)} cy={y(f.score)} r={narrow ? 5 : 6}
+                fill={`var(--${s.model.company})`} stroke="var(--ink)" strokeWidth={1.8} />;
+            })}
+          </g>
+        )}
         {hover && point && (
           <g className="u-guides" style={{ color: `var(--${hover.s.model.company})` }} aria-hidden="true">
             <path d={`M${M.left} ${hover.y}H${plotRight} M${hover.x} ${M.top}V${H - M.bottom}`} />
@@ -535,8 +554,10 @@ export default function UsagePage() {
   const sel: Selection = { tier, window: win, efforts, off };
   const { series, rows } = useMemo(() => view(data, { tier, window: win, efforts, off }), [tier, win, efforts, off]);
   const [highlight, setHighlight] = useState<string | null>(null);
-  const reset = () => { setEfforts(DEFAULT_EFFORTS); setOff(DEFAULT_OFF); };
-  const filtered = off.length !== DEFAULT_OFF.length || DEFAULT_OFF.some((m) => !off.includes(m)) || efforts.length !== DEFAULT_EFFORTS.length ||
+  // Off until ticked, as on Slopalytics (Russell, 2026-12-12).
+  const [pareto, setPareto] = useState(false);
+  const reset = () => { setEfforts(DEFAULT_EFFORTS); setOff(DEFAULT_OFF); setPareto(false); };
+  const filtered = pareto || off.length !== DEFAULT_OFF.length || DEFAULT_OFF.some((m) => !off.includes(m)) || efforts.length !== DEFAULT_EFFORTS.length ||
     DEFAULT_EFFORTS.some((e) => !efforts.includes(e));
   const card = (kind: ChartKind): CardText => {
     const shown = plansAt(data, tier).filter((p) => series.some((s) => s.plan.id === p.id)).map((p) => p.name);
@@ -548,7 +569,7 @@ export default function UsagePage() {
   };
   const savePng = (kind: ChartKind) => downloadChart(
     kind === 'dots'
-      ? <Chart series={series} sel={sel} highlight={null} fixedWidth={PNG_WIDTH} />
+      ? <Chart series={series} sel={sel} highlight={null} fixedWidth={PNG_WIDTH} pareto={pareto} />
       : <BarChart series={series} sel={sel} highlight={null} rows={false} fixedWidth={PNG_WIDTH} />,
     card(kind), fileName(tier, win === 'weekly' ? 'weekly' : '5-hour', kind), mobile);
   const noWindow = win === 'session' ? plansAt(data, tier).filter((p: Plan) => !p.windows.session).map((p: Plan) => p.name) : [];
@@ -661,6 +682,12 @@ export default function UsagePage() {
             )}
             <div className="u-chart-head">
               <div className="u-ylabel">Intelligence Index ↑</div>
+              {series.length > 0 && (
+                <label className="u-pareto-toggle">
+                  <input type="checkbox" checked={pareto} onChange={(e) => setPareto(e.target.checked)} />
+                  Pareto line
+                </label>
+              )}
               <div className="u-key">
                 {plansAt(data, tier).filter(p => p.windows[win]).map(p => (
                   <span key={p.id} style={{ '--marker': `var(--${p.company})` } as React.CSSProperties}>{p.name}</span>
@@ -669,7 +696,7 @@ export default function UsagePage() {
               {series.length > 0 && <PngButton make={() => savePng('dots')} />}
             </div>
             {noWindow.length > 0 && <p className="u-note">{noWindow.join(' and ')} {noWindow.length === 1 ? 'has' : 'have'} no 5-hour limit.</p>}
-            <Chart series={series} sel={sel} highlight={highlight}
+            <Chart series={series} sel={sel} highlight={highlight} pareto={pareto}
               empty={plansAt(data, tier).some((p) => p.windows[win]) ? undefined : `No $${tier} plan has a 5-hour limit. Switch to Weekly.`} />
             {series.some((s) => s.model.id === 'gpt-6-3-astra') && (
               <p className="u-adjustment">

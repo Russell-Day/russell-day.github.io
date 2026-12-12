@@ -314,3 +314,31 @@ export function barAxis(series: Series[], ratio = 3): { ticks: number[]; broken:
   const broken = tops.length > 1 && tops[0] > ratio * tops[1];
   return { ticks: linTicks(broken ? tops[1] : tops[0] ?? 0), broken };
 }
+
+export interface FrontPoint {
+  seriesId: string;
+  effort: Effort;
+  tasks: number;
+  score: number;
+}
+
+/**
+ * The Pareto front of the Dots chart: the points no other point beats on both tasks and score.
+ * Ordered from most tasks to fewest (left to right on the reversed axis), so it draws as one line.
+ */
+export function paretoFront(series: Series[]): FrontPoint[] {
+  const points = series.flatMap((s) =>
+    s.points.filter((p) => p.tasks > 0).map((p) => ({ seriesId: s.model.id, effort: p.effort, tasks: p.tasks, score: p.score })));
+  points.sort((a, b) => b.tasks - a.tasks || b.score - a.score);
+  const front: FrontPoint[] = [];
+  let best = -Infinity;
+  for (const p of points) {
+    const last = front[front.length - 1];
+    // A point on exactly the same spot as a front point is not beaten either, so it joins the front too.
+    if (p.score > best || (last && p.tasks === last.tasks && p.score === last.score)) {
+      front.push(p);
+      best = p.score;
+    }
+  }
+  return front;
+}

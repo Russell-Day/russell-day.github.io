@@ -5,7 +5,7 @@ import { NAME } from './common';
 
 /** The top bar: name back to the home page, where you are, and the theme switch. */
 export function UsageHeader({ crumb }: { crumb: ReactNode }) {
-  const { evening, toggle } = useTheme();
+  const { evening, toggle } = useTheme(true);
   const label = evening ? 'Switch to daylight mode' : 'Switch to evening mode';
   return (
     <header className="u-bar">

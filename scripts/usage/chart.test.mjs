@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   nearest, overlapping, view, effortsIn, xDomain, yDomain, xScale, yScale, logTicks, fmtTasks, fmtDollars, fmtDay, spreadLabels, plansAt, fitTicks, rangeText,
-  barOrder, barFade, linTicks, barAxis, EFFORT_SHORT, EFFORT_ORDER,
+  barOrder, barFade, linTicks, barAxis, paretoFront, EFFORT_SHORT, EFFORT_ORDER,
 } from '../../src/usage/chart.ts';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../src/usage/data.json', import.meta.url)));
@@ -193,4 +193,37 @@ test('barAxis: one model far above the rest gets broken bars; otherwise the axis
   const most = Math.max(...view(data, { ...sel, off: ['gpt-6-luna'] }).series.flatMap((s) => s.points.map((p) => p.tasks)));
   assert.ok(noLuna.ticks.at(-1) >= most);
   assert.equal(barAxis([]).broken, false);
+});
+
+test('paretoFront keeps the points nothing beats on both tasks and score, most tasks first', () => {
+  const mk = (id, pts) => ({ model: { id }, points: pts.map(([effort, tasks, score]) => ({ effort, tasks, score })) });
+  const ids = (f) => f.map((p) => `${p.seriesId}:${p.effort}`);
+  // A single point is its own front.
+  assert.deepEqual(ids(paretoFront([mk('a', [['low', 100, 30]])])), ['a:low']);
+  // A dominated model (fewer tasks and a lower score at every level) is left out.
+  assert.deepEqual(ids(paretoFront([mk('a', [['low', 100, 30], ['high', 50, 40]]), mk('b', [['low', 80, 25], ['high', 40, 35]])])), ['a:low', 'a:high']);
+  // Two models crossing: each owns one end of the front.
+  assert.deepEqual(ids(paretoFront([mk('a', [['low', 1000, 20], ['high', 100, 30]]), mk('b', [['low', 500, 25], ['high', 50, 50]])])),
+    ['a:low', 'b:low', 'a:high', 'b:high']);
+  // Ties: same tasks keeps only the higher score; same score keeps only the one with more tasks.
+  assert.deepEqual(ids(paretoFront([mk('a', [['low', 100, 30]]), mk('b', [['low', 100, 35]]), mk('c', [['low', 60, 35]])])), ['b:low']);
+  // Identical points both stay on the front, in either order; identical points beaten by a third both drop.
+  assert.deepEqual(ids(paretoFront([mk('a', [['low', 100, 30]]), mk('b', [['high', 100, 30]])])), ['a:low', 'b:high']);
+  assert.deepEqual(ids(paretoFront([mk('b', [['high', 100, 30]]), mk('a', [['low', 100, 30]])])), ['b:high', 'a:low']);
+  assert.deepEqual(ids(paretoFront([mk('a', [['low', 90, 30]]), mk('b', [['low', 90, 30]]), mk('c', [['low', 100, 30]])])), ['c:low']);
+  // Points with no tasks and an empty chart give nothing.
+  assert.deepEqual(paretoFront([mk('a', [['low', 0, 90]])]), []);
+  assert.deepEqual(paretoFront([]), []);
+});
+
+test('paretoFront on the real $100 weekly view runs from the most tasks up to the top score', () => {
+  const { series } = view(data, all('weekly', 100));
+  const front = paretoFront(series);
+  assert.ok(front.length >= 2);
+  for (let i = 1; i < front.length; i++) {
+    assert.ok(front[i].tasks < front[i - 1].tasks && front[i].score > front[i - 1].score);
+  }
+  const pts = series.flatMap((s) => s.points);
+  assert.equal(front.at(-1).score, Math.max(...pts.map((p) => p.score)));
+  assert.equal(front[0].tasks, Math.max(...pts.map((p) => p.tasks)));
 });

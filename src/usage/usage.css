@@ -231,6 +231,34 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
   opacity: .8;
 }
 
+/* Pareto line ticked: models off the front fade back, front models keep their labels bright. */
+.u-series.is-off-front { opacity: .22; }
+.u-series.is-front polyline:not(.u-leader) { opacity: .45; }
+.u-front { pointer-events: none; }
+.u-pareto {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+  stroke-linejoin: round;
+  opacity: .95;
+}
+.u-pareto-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  font: 500 15px/1 var(--head);
+  cursor: pointer;
+}
+.u-pareto-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
 .u-leader {
   stroke-width: 1;
   opacity: 0.67;
@@ -718,6 +746,9 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
   .u-switches legend { margin-bottom: 5px; }
   .u-layout { margin-top: 16px; padding-block: 16px; gap: 15px; }
   .u-chart-head { gap: 8px; margin-bottom: 6px; }
+  /* Phone: the checkbox sits at the right of the axis title, the legend wraps below. */
+  .u-chart-head .u-pareto-toggle { margin-left: auto; }
+  .u-chart-head .u-pareto-toggle + .u-key { flex-basis: 100%; }
   .u-key { font-size: 13px; gap: 5px 10px; }
   .u-foot { font-size: 13px; }
 

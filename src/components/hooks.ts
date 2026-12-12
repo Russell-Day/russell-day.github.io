@@ -18,9 +18,11 @@ const subscribeTheme = (fn: () => void) => {
 };
 const readTheme = () => document.documentElement.dataset.theme === 'dark';
 const serverFalse = () => false;
+const serverTrue = () => true;
 
-export function useTheme() {
-  const evening = useSyncExternalStore(subscribeTheme, readTheme, serverFalse);
+/** `darkFirst`: the page opens dark on a first visit (the /usage pages), so its prerendered HTML says evening. */
+export function useTheme(darkFirst = false) {
+  const evening = useSyncExternalStore(subscribeTheme, readTheme, darkFirst ? serverTrue : serverFalse);
 
   const toggle = useCallback(() => {
     const root = document.documentElement;

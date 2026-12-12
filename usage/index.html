@@ -37,17 +37,17 @@
             })();
         </script>
         <script>
-            // Use white on a first visit and respect an explicit theme choice.
+            // Use dark on a first visit and respect an explicit theme choice.
             (function () {
                 var stored = null;
                 try { stored = localStorage.getItem('theme'); } catch (e) {}
-                var dark = stored === 'dark';
+                var dark = stored !== 'light';
                 document.documentElement.dataset.theme = dark ? 'dark' : 'light';
             })();
         </script>
         <style>
-            html { background: #fff; color-scheme: light; }
-            html[data-theme="dark"] { background: #000; color-scheme: dark; }
+            html { background: #000; color-scheme: dark; }
+            html[data-theme="light"] { background: #fff; color-scheme: light; }
         </style>
     </head>
     <body>
