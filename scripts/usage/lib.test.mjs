@@ -293,7 +293,7 @@ test("Standard Astra usage applies once to both limits and all quartiles, leavin
       count++;
     }
   }
-  assert.equal(count, 4);
+  assert.equal(count, 5);
 });
 
 test("meter checks isolate dominant models without selecting on the proposed multiplier", () => {

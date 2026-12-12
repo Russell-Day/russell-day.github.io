@@ -1,7 +1,7 @@
 {
  "about": "Plans on russellday.dev/usage. A window value is either measured (a key of scripts/usage/fit.local.json, 'plan.window') or extrapolated: from a measured key times a published ratio, optionally times shape = [a, b], the ratio of two measured windows (a / b) of the plan itself. caps: per-model limits inside a plan (share of the weekly limit, and/or a model's own weekly meter).",
  "checked": "2026-12-12",
- "tiers": [20, 100, 200],
+ "tiers": [20, 100, 200, 500],
  "companies": [
   { "id": "anthropic", "name": "Anthropic", "app": "Claude" },
   { "id": "openai", "name": "OpenAI", "app": "ChatGPT / Codex" },
@@ -31,7 +31,7 @@
   "claude-pricing": { "url": "https://claude.com/pricing", "title": "Anthropic: Claude pricing", "checked": "2026-12-11" },
   "claude-fable": { "url": "https://support.claude.com/en/articles/17506494-claude-fable-5-2", "title": "Anthropic: Claude Fable 5.2", "checked": "2026-12-11" },
   "openai-pro": { "url": "https://help.openai.com/en/articles/9793128", "title": "OpenAI: About ChatGPT Pro tiers", "checked": "2026-12-12" },
-  "limitwatch": { "url": "https://getlimitwatch.com/vendors/openai", "title": "LimitWatch: OpenAI plan limits (Pro 100 Codex = 5x Plus)", "checked": "2026-12-11" },
+  "openai-tiers": { "url": "https://x.com/thsottiaux/status/2119296267545419987", "title": "Tibo Sottiaux (OpenAI Codex lead), 2026-11-08: Pro 100 = 10x, Pro 200 = 20x, Pro 500 = 50x Plus", "checked": "2026-12-12" },
   "google-plans": { "url": "https://www.antigravity.google/blog/changes-to-antigravity-plans", "title": "Google: Changes to Antigravity plans", "checked": "2026-12-12" }
  },
  "plans": [
@@ -67,8 +67,8 @@
   {
    "id": "chatgpt-plus", "company": "openai", "name": "ChatGPT Plus", "price": 20, "tier": 20,
    "windows": {
-    "weekly": { "from": "chatgpt-pro-100.weekly", "ratio": 0.2, "source": "limitwatch" },
-    "session": { "from": "chatgpt-pro-100.weekly", "ratio": 0.2, "shape": ["chatgpt-plus.session", "chatgpt-plus.weekly"], "source": "limitwatch", "assumption": "This assumes both meters capture the same share of usage." }
+    "weekly": { "from": "chatgpt-pro-100.weekly", "ratio": 0.1, "source": "openai-tiers" },
+    "session": { "from": "chatgpt-pro-100.weekly", "ratio": 0.1, "shape": ["chatgpt-plus.session", "chatgpt-plus.weekly"], "source": "openai-tiers", "assumption": "This assumes both meters capture the same share of usage." }
    },
    "models": ["gpt-6-3-astra", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-1-terra", "gpt-6-luna"],
    "source": "openai-pro"
@@ -83,6 +83,13 @@
   {
    "id": "chatgpt-pro-200", "company": "openai", "name": "ChatGPT Pro 200", "price": 200, "tier": 200,
    "windows": { "weekly": { "measured": "chatgpt-pro-200.weekly" } },
+   "noSession": "No 5-hour limit on Pro",
+   "models": ["gpt-6-3-astra", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-1-terra", "gpt-6-luna"],
+   "source": "openai-pro"
+  },
+  {
+   "id": "chatgpt-pro-500", "company": "openai", "name": "ChatGPT Pro 500", "price": 500, "tier": 500,
+   "windows": { "weekly": { "from": "chatgpt-pro-200.weekly", "ratio": 2.5, "source": "openai-tiers" } },
    "noSession": "No 5-hour limit on Pro",
    "models": ["gpt-6-3-astra", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-1-terra", "gpt-6-luna"],
    "source": "openai-pro"
@@ -113,7 +120,5 @@
    "source": "google-plans"
   }
  ],
- "omitted": [
-  { "name": "ChatGPT Pro 500", "why": "OpenAI publishes no ratio to the other Pro tiers", "source": "openai-pro" }
- ]
+ "omitted": []
 }

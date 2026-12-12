@@ -5,7 +5,7 @@ import raw from './data.json';
 import {
   EFFORT_LABEL, EFFORT_SHORT, barAxis, barFade, barOrder, effortsIn, fmtDay, fmtTasks, fitTicks, logTicks, nearest, overlapping, rangeText, plansAt, spreadLabels, view,
   xDomain, xScale, yDomain, yScale,
-  type Effort, type Plan, type Selection, type Series, type UsageData, type WindowData, type WindowId,
+  type Effort, type Plan, type Selection, type Series, type UsageData, type WindowId,
 } from './chart';
 
 const data = raw as unknown as UsageData;
@@ -13,7 +13,10 @@ const NAME = 'Russell G. Day';
 const AA_URL = 'https://artificialanalysis.ai/';
 const astra = data.includedUsage['gpt-6-3-astra'];
 const ALL_EFFORTS = effortsIn(data);
-const DEFAULT_EFFORTS: Effort[] = ALL_EFFORTS.filter((e) => e !== 'none' && e !== 'max');
+// The view the page opens on and Reset returns to (Russell's pick, 2026-12-12).
+const DEFAULT_TIER = 100;
+const DEFAULT_EFFORTS: Effort[] = ALL_EFFORTS.filter((e) => e !== 'none' && e !== 'max' && e !== 'persistent');
+const DEFAULT_OFF: string[] = ['claude-sonnet-5-5', 'gpt-6-2-astra', 'gemini-4-carbon', 'gemini-4-argon'];
 const Y_DOMAIN = yDomain(data);
 const costFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
 const taskCost = (s: Series, effort: Effort) =>
@@ -48,7 +51,7 @@ interface Hover {
   y: number;
 }
 
-function Chart({ series, sel, highlight }: { series: Series[]; sel: Selection; highlight: string | null }) {
+function Chart({ series, sel, highlight, empty }: { series: Series[]; sel: Selection; highlight: string | null; empty?: string }) {
   const [wrapRef, width] = useWidth<HTMLDivElement>(760);
   const [picked, setHover] = useState<Hover | null>(null);
   const [pinned, setPinned] = useState(false);
@@ -182,7 +185,7 @@ function Chart({ series, sel, highlight }: { series: Series[]; sel: Selection; h
       </svg>
       {hover && <Tip matches={matches} sel={sel} below={tipBelow} pinned={pinned} close={clear}
         flip={hover.x > plotRight - tipSpace} />}
-      {!series.length && <p className="u-empty">No matching models. Try another thinking level or reset the filters.</p>}
+      {!series.length && <p className="u-empty">{empty ?? 'No matching models. Try another thinking level or reset the filters.'}</p>}
     </div>
   );
 }
@@ -432,54 +435,6 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
   );
 }
 
-function howText(w: WindowData): React.ReactNode {
-  if (w.kind === 'measured') return 'Usage meter';
-  const src = source(w.source);
-  const base = w.ratio! >= 1 ? `${w.ratio} × ${w.basedOn}` : `${w.basedOn} ÷ ${Math.round(1 / w.ratio!)}`;
-  return src ? <a href={src.url} title={src.title}>{base}</a> : base;
-}
-
-// Keep the example model fixed across prices so the plan comparison is like for like.
-const examples: Record<string, string> = { anthropic: 'claude-opus-5-5', openai: 'gpt-6-3-astra', google: 'gemini-4-neon' };
-function exampleTasks(p: Plan, win: WindowId) {
-  const point = p.windows[win]?.points[examples[p.company]]?.find((pt) => pt.effort === 'high');
-  return point ? fmtTasks(point.tasks) : '–';
-}
-
-function PlanTable() {
-  return (
-    <div className="u-table-wrap">
-      <table className="u-table">
-        <caption>Tasks by plan at High thinking</caption>
-        <thead>
-          <tr>
-            <th scope="col">Plan</th>
-            <th scope="col">Monthly price</th>
-            <th scope="col">Model</th>
-            <th scope="col">Per week</th>
-            <th scope="col">Per 5 hours</th>
-            <th scope="col">Weekly basis</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.tiers.flatMap((t) =>
-            plansAt(data, t).map((p) => (
-              <tr key={p.id}>
-                <th scope="row">{p.name}</th>
-                <td data-label="Monthly price">${p.price % 1 ? p.price.toFixed(2) : p.price}</td>
-                <td data-label="Model">{data.models.find((m) => m.id === examples[p.company])?.name}</td>
-                <td data-label="Per week">{exampleTasks(p, 'weekly')}</td>
-                <td data-label="Per 5 hours">{p.windows.session ? exampleTasks(p, 'session') : <span className="u-muted">no limit</span>}</td>
-                <td data-label="Weekly basis" className="u-how">{p.windows.weekly && howText(p.windows.weekly)}</td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function PointsTable({ series, sel }: { series: Series[]; sel: Selection }) {
   return (
     <details className="u-points">
@@ -559,10 +514,14 @@ function Methodology() {
       <ul>
         <li><strong>Claude Max</strong> uses <a href={source('claude-max')?.url}>5× Claude Pro</a> for both limits.</li>
         <li>
-          <strong>ChatGPT Plus</strong> uses <a href={source('limitwatch')?.url}>one fifth of ChatGPT Pro 100’s weekly limit</a>.
+          <strong>ChatGPT Plus</strong> uses <a href={source('openai-tiers')?.url}>one tenth of ChatGPT Pro 100’s weekly limit</a>.
           For the 5-hour limit, multiply that weekly estimate by the cost of one percentage point on the
           Plus 5-hour meter divided by the cost of one point on its weekly meter.
           This assumes both meters capture the same share of usage. The range excludes that uncertainty.
+        </li>
+        <li>
+          <strong>ChatGPT Pro 500</strong> uses <a href={source('openai-tiers')?.url}>2.5× ChatGPT Pro 200’s weekly limit</a>.
+          OpenAI’s Codex lead gives Pro 100, 200 and 500 as 10×, 20× and 50× Plus.
         </li>
         <li>
           <strong>Google AI Ultra</strong> uses <a href={source('google-plans')?.url}>5× or 20× Google AI Pro</a> for both limits,
@@ -589,15 +548,15 @@ export default function UsagePage() {
   const mobile = useMedia('(max-width: 979px)');
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (!mobile) dialog.current?.close(); }, [mobile]);
-  const [tier, setTier] = useState(data.tiers[0]);
+  const [tier, setTier] = useState(data.tiers.includes(DEFAULT_TIER) ? DEFAULT_TIER : data.tiers[0]);
   const [win, setWin] = useState<WindowId>('weekly');
   const [efforts, setEfforts] = useState<Effort[]>(DEFAULT_EFFORTS);
-  const [off, setOff] = useState<string[]>([]);
+  const [off, setOff] = useState<string[]>(DEFAULT_OFF);
   const sel: Selection = { tier, window: win, efforts, off };
   const { series, rows } = useMemo(() => view(data, { tier, window: win, efforts, off }), [tier, win, efforts, off]);
   const [highlight, setHighlight] = useState<string | null>(null);
-  const reset = () => { setEfforts(DEFAULT_EFFORTS); setOff([]); };
-  const filtered = off.length > 0 || efforts.length !== DEFAULT_EFFORTS.length ||
+  const reset = () => { setEfforts(DEFAULT_EFFORTS); setOff(DEFAULT_OFF); };
+  const filtered = off.length !== DEFAULT_OFF.length || DEFAULT_OFF.some((m) => !off.includes(m)) || efforts.length !== DEFAULT_EFFORTS.length ||
     DEFAULT_EFFORTS.some((e) => !efforts.includes(e));
   const noWindow = win === 'session' ? plansAt(data, tier).filter((p: Plan) => !p.windows.session).map((p: Plan) => p.name) : [];
 
@@ -726,7 +685,8 @@ export default function UsagePage() {
               </div>
             </div>
             {noWindow.length > 0 && <p className="u-note">{noWindow.join(' and ')} {noWindow.length === 1 ? 'has' : 'have'} no 5-hour limit.</p>}
-            <Chart series={series} sel={sel} highlight={highlight} />
+            <Chart series={series} sel={sel} highlight={highlight}
+              empty={plansAt(data, tier).some((p) => p.windows[win]) ? undefined : `No $${tier} plan has a 5-hour limit. Switch to Weekly.`} />
             {series.some((s) => s.model.id === 'gpt-6-3-astra') && (
               <p className="u-adjustment">
                 <a href={source(astra.source)?.url}>Astra 6.3 gets about {astra.factor}× the included usage of 6.2</a> at Standard speed.
@@ -758,7 +718,6 @@ export default function UsagePage() {
         </div>
         <div className="u-below">
           <PointsTable series={series} sel={sel} />
-          <PlanTable />
         </div>
 
         <Methodology />
