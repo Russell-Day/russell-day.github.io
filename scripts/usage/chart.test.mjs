@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   nearest, overlapping, view, effortsIn, xDomain, yDomain, xScale, yScale, logTicks, fmtTasks, fmtDollars, fmtDay, spreadLabels, plansAt, fitTicks, rangeText,
+  barOrder, barFade, linTicks, barAxis, EFFORT_SHORT, EFFORT_ORDER,
 } from '../../src/usage/chart.ts';
 
 const data = JSON.parse(fs.readFileSync(new URL('../../src/usage/data.json', import.meta.url)));
@@ -148,4 +149,48 @@ test('a tap includes touching dots, with the nearest result first and the guides
   const hit = nearest(dots, 11.3, 30, 18);
   assert.deepEqual(overlapping(dots, hit, 3.4), [dots[1], dots[0], dots[2]]);
   assert.deepEqual(overlapping(dots, hit, 4), [dots[1], dots[0], dots[2], dots[3]]);
+});
+
+test('barOrder: groups go from the fewest tasks to the most, by each model\'s largest bar', () => {
+  const { series } = view(data, { tier: 200, window: 'weekly', efforts: ['low', 'medium', 'high', 'xhigh'], off: [] });
+  const tops = barOrder(series).map((s) => Math.max(...s.points.map((p) => p.tasks)));
+  assert.deepEqual(tops, [...tops].sort((a, b) => a - b));
+  assert.equal(barOrder(series).length, series.length);
+  assert.notEqual(barOrder(series), series, 'does not sort the caller\'s array');
+});
+
+test('barFade: solid at the lightest level shown, fading as thinking goes up', () => {
+  const efforts = ['low', 'medium', 'high', 'xhigh'];
+  const fades = efforts.map((e) => barFade(efforts, e));
+  assert.equal(fades[0], 1);
+  for (let i = 1; i < fades.length; i++) assert.ok(fades[i] < fades[i - 1]);
+  assert.equal(barFade(['high'], 'high'), 1, 'one level shown: solid');
+  const every = EFFORT_ORDER.map((e) => barFade(EFFORT_ORDER, e));
+  assert.ok(every.every((f) => f >= 0.2 && f <= 1));
+  for (const e of EFFORT_ORDER) assert.ok(EFFORT_SHORT[e]);
+});
+
+test('linTicks: from 0 in round steps, last tick at or above the max', () => {
+  assert.deepEqual(linTicks(15848), [0, 5000, 10000, 15000, 20000]);
+  assert.deepEqual(linTicks(15000), [0, 5000, 10000, 15000]);
+  assert.deepEqual(linTicks(5517), [0, 2000, 4000, 6000]);
+  assert.deepEqual(linTicks(0), [0, 1]);
+  for (const max of [3, 7.4, 61, 128073, 999]) {
+    const t = linTicks(max);
+    assert.equal(t[0], 0);
+    assert.ok(t.at(-1) >= max && t.at(-2) < max, `${max}: ${t}`);
+    assert.ok(t.length >= 3 && t.length <= 8, `${max}: ${t.length} ticks`);
+  }
+});
+
+test('barAxis: one model far above the rest gets broken bars; otherwise the axis holds every bar', () => {
+  const sel = { tier: 200, window: 'weekly', efforts: ['low', 'medium', 'high', 'xhigh'], off: [] };
+  const withLuna = barAxis(view(data, sel).series);
+  assert.equal(withLuna.broken, true, 'Luna low (about 128k) dwarfs the rest');
+  assert.ok(withLuna.ticks.at(-1) < 50000);
+  const noLuna = barAxis(view(data, { ...sel, off: ['gpt-6-luna'] }).series);
+  assert.equal(noLuna.broken, false);
+  const most = Math.max(...view(data, { ...sel, off: ['gpt-6-luna'] }).series.flatMap((s) => s.points.map((p) => p.tasks)));
+  assert.ok(noLuna.ticks.at(-1) >= most);
+  assert.equal(barAxis([]).broken, false);
 });

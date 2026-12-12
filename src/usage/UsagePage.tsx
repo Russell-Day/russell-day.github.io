@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, X, Moon, Sun, SlidersHorizontal, ArrowCounterClockwise } from '@phosphor-icons/react';
 import { useMedia, useTheme } from '../components/hooks';
 import raw from './data.json';
 import {
-  EFFORT_LABEL, effortsIn, fmtDay, fmtTasks, fitTicks, logTicks, nearest, overlapping, rangeText, plansAt, spreadLabels, view,
+  EFFORT_LABEL, EFFORT_SHORT, barAxis, barFade, barOrder, effortsIn, fmtDay, fmtTasks, fitTicks, logTicks, nearest, overlapping, rangeText, plansAt, spreadLabels, view,
   xDomain, xScale, yDomain, yScale,
   type Effort, type Plan, type Selection, type Series, type UsageData, type WindowData, type WindowId,
 } from './chart';
@@ -21,6 +21,11 @@ const taskCost = (s: Series, effort: Effort) =>
 
 const source = (id: string | null | undefined) => (id ? data.sources[id] : undefined);
 const per = (w: WindowId) => (w === 'weekly' ? 'week' : '5 hours');
+/** "Claude Opus 5.5" -> "Opus 5.5", "GPT-6.3 Astra" -> "Astra 6.3", "Gemini 4 Neon" -> "Neon". */
+const shortName = (name: string) =>
+  name.replace(/^GPT-(6(?:\.\d)?) Astra$/, 'Astra $1').replace(/^(Claude|Gemini 4|GPT-6(?:\.\d)?) /, '');
+const barLabel = (s: Series, i: number, w: WindowId) =>
+  `${s.model.name}, ${EFFORT_LABEL[s.points[i].effort]}: ${fmtTasks(s.points[i].tasks)} tasks per ${per(w)}`;
 
 /** Width of an element, for drawing the SVG at its real size (server and first render: `initial`). */
 function useWidth<T extends HTMLElement>(initial: number) {
@@ -153,7 +158,7 @@ function Chart({ series, sel, highlight }: { series: Series[]; sel: Selection; h
               <polyline fill="none" stroke="currentColor" strokeWidth={active(s) ? 2.7 : 1.95} strokeLinejoin="round" strokeLinecap="round" points={path} />
               <polyline className="u-leader" fill="none" stroke="currentColor" points={`${end.px + 6},${end.y} ${plotRight + 4},${ly} ${plotRight + 8},${ly}`} />
               <text x={plotRight + 11} y={ly} dy="0.32em" fontSize={fs} fill="currentColor" className={active(s) ? 'u-label is-active' : 'u-label'}>
-                {narrow ? s.model.name.replace(/^GPT-(6(?:\.\d)?) Astra$/, 'Astra $1').replace(/^(Claude|Gemini 4|GPT-6(?:\.\d)?) /, '') : s.model.name.replace(/^(Claude|Gemini 4) /, '')}
+                {narrow ? shortName(s.model.name) : s.model.name.replace(/^(Claude|Gemini 4) /, '')}
               </text>
               {s.points.map((p, i) => (
                 <g key={p.effort}>
@@ -182,11 +187,12 @@ function Chart({ series, sel, highlight }: { series: Series[]; sel: Selection; h
   );
 }
 
-function Tip({ matches, sel, below, pinned, close, flip }: {
+function Tip({ matches, sel, below, pinned, close, flip, at }: {
   matches: Hover[]; sel: Selection; below: boolean; pinned: boolean; close: () => void; flip: boolean;
+  at?: React.CSSProperties; // the bar chart places the card itself
 }) {
   return (
-    <div className={`u-tip${matches.length > 1 ? ' is-group' : ''}${below ? ' is-below' : ''}${flip ? ' is-left' : ''}`} role="status">
+    <div className={`u-tip${matches.length > 1 ? ' is-group' : ''}${below ? ' is-below' : ''}${flip ? ' is-left' : ''}`} role="status" style={at}>
       {pinned && <button type="button" className="u-close" aria-label="Close details" onClick={close}><X size={15} /></button>}
       {matches.map(({ s, i }) => {
         const point = s.points[i];
@@ -207,6 +213,213 @@ function Tip({ matches, sel, below, pinned, close, flip }: {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * The same view as bars on a linear axis: a group per model, fewest tasks first, one bar per
+ * thinking level fading as thinking goes up. Phones get a row of horizontal bars per model.
+ */
+const MIN_SLOT = 11; // px per bar: room for a rotated value label and a level initial
+
+function BarChart({ series, sel, highlight, rows }: { series: Series[]; sel: Selection; highlight: string | null; rows: boolean }) {
+  const [wrapRef, width] = useWidth<HTMLDivElement>(760);
+  const [picked, setHover] = useState<Hover | null>(null);
+  const [cursor, setCursor] = useState(0); // the bar Tab returns to
+  const [pinned, setPinned] = useState(false);
+  const clear = () => { setHover(null); setPinned(false); };
+  const quiet = useRef(false); // focus coming back from the card should not reopen it
+  // Closing a pinned card hands focus back to its bar if focus was inside the chart.
+  const closeTip = useCallback(() => {
+    const from = wrapRef.current?.querySelector<HTMLElement | SVGGElement>('.u-row-btn[aria-expanded="true"], [data-bar][aria-pressed="true"]');
+    const inside = wrapRef.current?.contains(document.activeElement);
+    setHover(null);
+    setPinned(false);
+    if (from && inside) {
+      quiet.current = from.hasAttribute('data-bar');
+      from.focus();
+    }
+  }, [wrapRef]);
+  useEffect(clear, [series]);
+  useEffect(() => {
+    if (!pinned) return;
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') closeTip(); };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [pinned, closeTip]);
+  const groups = barOrder(series);
+  const { ticks, broken } = barAxis(series);
+  const max = ticks[ticks.length - 1];
+  const fade = (e: Effort) => barFade(sel.efforts, e);
+  const svgRef = useRef<SVGSVGElement>(null);
+  if (!series.length) return <div ref={wrapRef} />;
+
+  const B = groups.reduce((n, s) => n + s.points.length, 0);
+  const G = groups.length;
+  const fs = width < 680 ? 11 : 13;
+  const M = { left: fs * 3.4, right: 4, top: 0, bottom: 0 };
+  const W = width - M.left - M.right;
+  // Bar slots at most 56px wide; what is left spreads the groups apart. Tight fits close the gaps first.
+  const roomy = Math.min(56, W / (B + 1.4 * G));
+  const slot = roomy >= MIN_SLOT ? roomy : W / (B + 0.6 * G);
+  const isPicked = (s: Series, i: number) => !!picked && picked.s === s && picked.i === i;
+
+  // Columns thinner than a label (every level on a narrow screen) read better as rows.
+  if (rows || slot < MIN_SLOT) {
+    return (
+      <div className="u-chart u-rows" ref={wrapRef}>
+        {groups.map((s) => {
+          const tasks = s.points.map((p) => p.tasks);
+          return (
+            <div key={s.model.id} className={`u-row-group${highlight && highlight !== s.model.id ? ' is-dim' : ''}`}
+              style={{ color: `var(--${s.model.company})` }}>
+              <div className="u-row-head">
+                <span className="u-row-name">{s.model.name}</span>
+                {tasks.length > 1 && <span className="u-row-span">{fmtTasks(Math.min(...tasks))} – {fmtTasks(Math.max(...tasks))}</span>}
+              </div>
+              <ul role="list">
+                {s.points.map((p, i) => (
+                  <li key={p.effort} className={p.tasks > max ? 'is-broken' : undefined}>
+                    <button type="button" className="u-row-btn" aria-expanded={isPicked(s, i)}
+                      onClick={() => { if (isPicked(s, i)) clear(); else { setHover({ s, i, x: 0, y: 0 }); setPinned(true); } }}>
+                      <span className="u-row-level" aria-hidden="true" title={EFFORT_LABEL[p.effort]}>{EFFORT_SHORT[p.effort]}</span>
+                      <span className="u-row-track" aria-hidden="true">
+                        <span className="u-row-bar" style={{ '--w': Math.min(p.tasks, max) / max, opacity: fade(p.effort) } as React.CSSProperties} />
+                        <span className="u-row-val">{fmtTasks(p.tasks)}</span>
+                      </span>
+                      <span className="u-sr">{barLabel(s, i, sel.window)}</span>
+                    </button>
+                    {isPicked(s, i) && <Tip matches={[picked!]} sel={sel} below pinned close={closeTip} flip={false} />}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        {broken && <p className="u-note u-bars-cut">Bars cut by a slash run off the scale; their labels give the full count.</p>}
+      </div>
+    );
+  }
+
+  const gap = (W - B * slot) / G;
+  const bw = Math.max(1, slot - Math.max(1, Math.min(4, slot * 0.14)));
+  const vfs = Math.min(fs - 1, Math.max(9, slot * 0.85));
+  const upright = bw >= vfs * 2.5; // value labels fit across the bar
+  M.top = upright ? vfs + 10 : vfs * 2.7 + 8;
+  const nameFs = fs;
+  const starts: number[] = [];
+  let at = M.left + gap / 2;
+  for (const s of groups) { starts.push(at); at += s.points.length * slot + gap; }
+  const centre = (g: number) => starts[g] + (groups[g].points.length * slot) / 2;
+  // Names that would run into the next group's go on a second line, every other group.
+  const nameW = (s: Series) => shortName(s.model.name).length * nameFs * 0.56;
+  const stagger = groups.some((s, g) => g > 0 && (nameW(s) + nameW(groups[g - 1])) / 2 + 8 > centre(g) - centre(g - 1));
+  M.bottom = 18 + nameFs + 10 + (stagger ? nameFs + 4 : 0);
+  const H = M.top + (width < 680 ? 300 : 380) + M.bottom;
+  const base = H - M.bottom;
+  const y = (v: number) => base - (Math.min(v, max) / max) * (base - M.top);
+  const bars = groups.flatMap((s, g) => s.points.map((p, i) => ({ s, i, x: starts[g] + i * slot + (slot - bw) / 2, y: y(p.tasks) })));
+  const hover = picked && bars.find((b) => b.s === picked.s && b.i === picked.i);
+  const tipLeft = hover && (hover.x + bw + 12 + 264 <= width ? hover.x + bw + 12 : Math.max(0, hover.x - 12 - 264));
+
+  function inspect(event: React.PointerEvent<SVGSVGElement> | React.MouseEvent<SVGSVGElement>, pin = false) {
+    if (pinned && hover && !pin) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    const hit = py <= base + 18 ? bars.find((b) => px >= b.x - (slot - bw) / 2 && px < b.x - (slot - bw) / 2 + slot) : undefined;
+    setHover(hit ?? null);
+    setPinned(pin && !!hit);
+  }
+
+  // One tab stop for the chart; arrow keys move between bars, Enter or Space pins the card.
+  const current = hover ? bars.indexOf(hover) : Math.min(cursor, bars.length - 1);
+  function onKey(event: React.KeyboardEvent<SVGGElement>, n: number) {
+    const to = { ArrowRight: n + 1, ArrowDown: n + 1, ArrowLeft: n - 1, ArrowUp: n - 1, Home: 0, End: bars.length - 1 }[event.key];
+    if (to !== undefined) {
+      event.preventDefault();
+      const next = Math.max(0, Math.min(bars.length - 1, to));
+      setHover(bars[next]);
+      setPinned(false);
+      svgRef.current?.querySelectorAll<SVGGElement>('[data-bar]')[next]?.focus();
+    } else if (event.key === 'Escape') {
+      clear();
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setHover(bars[n]);
+      setPinned(!(pinned && hover === bars[n]));
+    }
+  }
+
+  return (
+    <div className="u-chart" ref={wrapRef}>
+      <svg
+        ref={svgRef}
+        className="u-bars-svg"
+        onPointerMove={(e) => { if (e.pointerType === 'mouse') inspect(e); }}
+        onPointerLeave={(e) => { if (e.pointerType === 'mouse' && !(pinned && hover)) clear(); }}
+        onClick={(e) => inspect(e, true)}
+        width={width}
+        height={H}
+        viewBox={`0 0 ${width} ${H}`}
+        role="group"
+        aria-label={`Tasks per ${per(sel.window)} for ${G} ${G === 1 ? 'model' : 'models'} on the $${sel.tier} plans, fewest first. The table below lists every point.`}
+      >
+        <g className="u-grid" aria-hidden="true">
+          {ticks.map((v) => (
+            <g key={v}>
+              <line x1={M.left} x2={width - M.right} y1={y(v)} y2={y(v)} />
+              <text x={M.left - 8} y={y(v)} dy="0.32em" textAnchor="end" fontSize={fs}>{fmtTasks(v)}</text>
+            </g>
+          ))}
+        </g>
+        {hover && <rect className="u-bar-band" x={hover.x - (slot - bw) / 2} width={slot} y={M.top - 4} height={base - M.top + 4} aria-hidden="true" />}
+        {groups.map((s, g) => {
+          const dim = (hover ? hover.s !== s : highlight && highlight !== s.model.id);
+          return (
+            <g key={s.model.id} className={`u-bar-group${dim ? ' is-dim' : ''}`} style={{ color: `var(--${s.model.company})` }}>
+              {s.points.map((p, i) => {
+                const b = bars.find((d) => d.s === s && d.i === i)!;
+                const cut = p.tasks > max;
+                const cx = b.x + bw / 2;
+                const n = bars.indexOf(b);
+                return (
+                  <g key={p.effort} data-bar="" role="button" aria-label={barLabel(s, i, sel.window)} aria-pressed={pinned && hover === b}
+                    tabIndex={n === current ? 0 : -1} onKeyDown={(e) => onKey(e, n)}
+                    onFocus={() => {
+                      setCursor(n);
+                      if (quiet.current) quiet.current = false;
+                      else if (hover !== b) { setHover(b); setPinned(false); }
+                    }}
+                    onBlur={(e) => { if (!pinned && !svgRef.current?.contains(e.relatedTarget as Node)) clear(); }}>
+                    <rect x={b.x} y={cut ? M.top - 6 : b.y} width={bw} height={Math.max(cut ? base - M.top + 6 : base - b.y, 1)}
+                      rx={Math.min(3, bw / 4)} fill="currentColor" fillOpacity={fade(p.effort)} />
+                    {cut && <path className="u-bar-cut" d={`M${b.x - 2} ${M.top + 22}l${bw + 4} -7v6l${-bw - 4} 7z`} />}
+                    <text className="u-bar-val" aria-hidden="true" fontSize={vfs}
+                      {...(upright
+                        ? { x: cx, y: (cut ? M.top - 6 : b.y) - 5, textAnchor: 'middle' }
+                        : { x: cx, y: (cut ? M.top - 6 : b.y) - 4, textAnchor: 'start', dy: '0.32em', transform: `rotate(-90 ${cx} ${(cut ? M.top - 6 : b.y) - 4})` })}>
+                      {fmtTasks(p.tasks)}
+                    </text>
+                    <text className="u-bar-level" aria-hidden="true" x={cx} y={base + 14} textAnchor="middle" fontSize={Math.min(fs - 2, slot * 0.8)}>
+                      {EFFORT_SHORT[p.effort]}
+                    </text>
+                  </g>
+                );
+              })}
+              <text className="u-bar-name" aria-hidden="true" x={centre(g)} textAnchor="middle" fontSize={nameFs}
+                y={base + 18 + nameFs + 2 + (stagger && g % 2 ? nameFs + 4 : 0)}>
+                {shortName(s.model.name)}
+              </text>
+            </g>
+          );
+        })}
+        <line className="u-bar-base" x1={M.left} x2={width - M.right} y1={base} y2={base} aria-hidden="true" />
+      </svg>
+      {hover && <Tip matches={[hover]} sel={sel} below={false} pinned={pinned} close={closeTip} flip={false}
+        at={{ top: M.top, left: tipLeft ?? 0, right: 'auto', bottom: 'auto' }} />}
+      {broken && <p className="u-note u-bars-cut">Bars cut by a slash run off the scale; their labels give the full count.</p>}
     </div>
   );
 }
@@ -519,8 +732,17 @@ export default function UsagePage() {
                 <a href={source(astra.source)?.url}>Astra 6.3 gets about {astra.factor}× the included usage of 6.2</a> at Standard speed.
               </p>
             )}
+            {series.length > 0 && (
+              <section className="u-bars" aria-labelledby="bars-h">
+                <div className="u-chart-head">
+                  <h2 id="bars-h" className="u-ylabel">Tasks per {per(win)} on the plan{mobile ? '' : ' ↑'}</h2>
+                  <p className="u-key">One bar per thinking level, fading as thinking goes up</p>
+                </div>
+                <BarChart series={series} sel={sel} highlight={highlight} rows={mobile} />
+              </section>
+            )}
             <p className="u-foot">
-              Scores and costs from <a href={AA_URL}>Artificial Analysis</a> · Log scale on the task axis · <a href="#methodology">Methodology</a>
+              Scores and costs from <a href={AA_URL}>Artificial Analysis</a> · Dots: log scale on the task axis · Bars: linear · <a href="#methodology">Methodology</a>
             </p>
           </div>
 

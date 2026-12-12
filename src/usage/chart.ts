@@ -270,3 +270,47 @@ export function nearest<T extends { x: number; y: number }>(points: T[], x: numb
 export function overlapping<T extends { x: number; y: number }>(dots: T[], hit: T, radius: number) {
   return [hit, ...dots.filter(d => d !== hit && Math.hypot(d.x - hit.x, d.y - hit.y) <= 2 * radius)];
 }
+
+// Bar chart: one group per model, one bar per thinking level, on a linear axis from 0.
+
+/** Short names under the bars; the full name is in each bar's label. */
+export const EFFORT_SHORT: Record<Effort, string> = {
+  none: 'N', low: 'L', medium: 'M', high: 'H', xhigh: 'X', max: 'Mx', persistent: 'P',
+};
+
+const top = (s: Series) => Math.max(...s.points.map((p) => p.tasks));
+
+/** Groups ordered by each model's largest bar, fewest tasks first, so the tallest group is last. */
+export function barOrder(series: Series[]): Series[] {
+  return [...series].sort((a, b) => top(a) - top(b) || a.model.name.localeCompare(b.model.name));
+}
+
+const FADE = [1, 0.78, 0.58, 0.42, 0.32, 0.25, 0.2];
+/** Fill opacity for a level: solid at the lightest level shown, fading as thinking goes up. */
+export function barFade(efforts: Effort[], effort: Effort): number {
+  const i = EFFORT_ORDER.filter((e) => efforts.includes(e)).indexOf(effort);
+  return FADE[Math.min(Math.max(i, 0), FADE.length - 1)];
+}
+
+/** Ticks from 0 in steps of 1, 2, 2.5 or 5 × 10ⁿ, about `target` of them, the last at or above `max`. */
+export function linTicks(max: number, target = 5): number[] {
+  if (!(max > 0)) return [0, 1];
+  const raw = max / target;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw * 0.999)!;
+  const out: number[] = [];
+  for (let i = 0; i * step < max * 0.9999 || i === 0; i++) out.push(Number((i * step).toPrecision(6)));
+  out.push(Number((out.length * step).toPrecision(6)));
+  return out;
+}
+
+/**
+ * Where the bar axis stops. Normally at the tick above the largest bar; but when one model's
+ * largest bar is more than `ratio` times every other model's, the axis fits the runner-up and
+ * that model's taller bars are drawn broken, so the rest stay readable.
+ */
+export function barAxis(series: Series[], ratio = 3): { ticks: number[]; broken: boolean } {
+  const tops = series.map(top).sort((a, b) => b - a);
+  const broken = tops.length > 1 && tops[0] > ratio * tops[1];
+  return { ticks: linTicks(broken ? tops[1] : tops[0] ?? 0), broken };
+}
