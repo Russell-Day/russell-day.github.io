@@ -580,6 +580,7 @@ export default function UsagePage() {
 
   const filters = (
     <aside className="u-side" aria-label="Chart options">
+      <div className="u-side-in">
       <button type="button" className="u-reset" onClick={reset} hidden={!filtered}>
         <ArrowCounterClockwise aria-hidden="true" size={14} /> Reset filters
       </button>
@@ -636,6 +637,7 @@ export default function UsagePage() {
           );
         })}
       </fieldset>
+      </div>
     </aside>
   );
 

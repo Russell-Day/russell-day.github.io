@@ -507,7 +507,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
   color: var(--on-btn);
 }
 
-.u-side { position: relative; }
+.u-side-in { position: relative; }
 .u-side fieldset + fieldset { margin-top: 13px; }
 
 .u-reset {
@@ -724,17 +724,30 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
     grid-template-columns: minmax(0, 1fr) 304px;
     column-gap: 30px;
   }
-  .u-figure { align-self: start; position: sticky; top: 76px; }
+  /* The options panel rides beside the charts while the page scrolls (dots, then bars);
+     the divider line stays full height on .u-side. */
   .u-side {
     border-left: 1px solid var(--line);
     padding-left: 24px;
+  }
+  .u-side-in {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-top: 7px;
+    margin-top: -7px;
   }
   .u-head { flex-wrap: nowrap; }
   .u-switches { flex-wrap: nowrap; }
 }
 
 @media (max-width: 979px) {
-  .u-side { padding-top: 20px; }
+  /* Phones: Reset sits against the drawer's padded aside, as before the sticky wrapper. */
+  .u-side { position: relative; padding-top: 20px; }
+  .u-side-in { position: static; }
   .u-reset { top: 12px; }
   .u-model, .u-chip { min-height: 38px; }
 }
