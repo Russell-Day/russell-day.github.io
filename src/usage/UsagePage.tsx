@@ -559,14 +559,11 @@ export default function UsagePage() {
   const reset = () => { setEfforts(DEFAULT_EFFORTS); setOff(DEFAULT_OFF); setPareto(false); };
   const filtered = pareto || off.length !== DEFAULT_OFF.length || DEFAULT_OFF.some((m) => !off.includes(m)) || efforts.length !== DEFAULT_EFFORTS.length ||
     DEFAULT_EFFORTS.some((e) => !efforts.includes(e));
-  const card = (kind: ChartKind): CardText => {
-    const shown = plansAt(data, tier).filter((p) => series.some((s) => s.plan.id === p.id)).map((p) => p.name);
-    return {
-      title: `How far each $${tier} AI plan goes`,
-      subtitle: `Estimated tasks per ${per(win)} on the ${win === 'weekly' ? 'weekly' : '5-hour'} limit · ${shown.join(', ')}`,
-      yLabel: kind === 'dots' ? 'Intelligence Index ↑' : undefined,
-    };
-  };
+  // The card looks like the chart on the page: axis label, the plans, the chart, one small source line.
+  const card = (kind: ChartKind): CardText => ({
+    yLabel: kind === 'dots' ? 'Intelligence Index ↑' : `Tasks per ${per(win)} on the plan ↑`,
+    legend: plansAt(data, tier).filter((p) => p.windows[win]).map((p) => ({ label: p.name, color: `--${p.company}` })),
+  });
   const savePng = (kind: ChartKind) => downloadChart(
     kind === 'dots'
       ? <Chart series={series} sel={sel} highlight={null} fixedWidth={PNG_WIDTH} pareto={pareto} />

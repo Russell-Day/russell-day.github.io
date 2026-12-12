@@ -231,9 +231,10 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
   opacity: .8;
 }
 
-/* Pareto line ticked: models off the front fade back, front models keep their labels bright. */
+/* Pareto line ticked: only the front stays bright. */
 .u-series.is-off-front { opacity: .22; }
-.u-series.is-front polyline:not(.u-leader) { opacity: .45; }
+/* Front models' other levels go dark too; their labels stay bright. */
+.u-series.is-front :is(polyline, .u-hit) { opacity: .22; }
 .u-front { pointer-events: none; }
 .u-pareto {
   fill: none;

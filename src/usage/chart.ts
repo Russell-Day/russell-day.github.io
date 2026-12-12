@@ -324,6 +324,8 @@ export interface FrontPoint {
 
 /**
  * The Pareto front of the Dots chart: the points no other point beats on both tasks and score.
+ * Scores are whole numbers (AA's API rounds them), so a point that ties the best score so far
+ * counts as on the front: the rounding can't tell them apart (Russell, 2026-12-12).
  * Ordered from most tasks to fewest (left to right on the reversed axis), so it draws as one line.
  */
 export function paretoFront(series: Series[]): FrontPoint[] {
@@ -333,9 +335,7 @@ export function paretoFront(series: Series[]): FrontPoint[] {
   const front: FrontPoint[] = [];
   let best = -Infinity;
   for (const p of points) {
-    const last = front[front.length - 1];
-    // A point on exactly the same spot as a front point is not beaten either, so it joins the front too.
-    if (p.score > best || (last && p.tasks === last.tasks && p.score === last.score)) {
+    if (p.score >= best) {
       front.push(p);
       best = p.score;
     }

@@ -1,13 +1,14 @@
-// "Download PNG": a 1600×900 card (title, subtitle, one chart, footer with the page's address)
+// "Download PNG": a 1600×900 card laid out like the chart on the page (axis label, plans, the chart)
+// with one small source line at the bottom
 // in the page's current theme, drawn without any library: the chart's SVG is cloned with its
 // computed styles written inline, the page's fonts are embedded as data URLs, and the whole card
 // is drawn to a canvas.
 
 export const CARD = { width: 1600, height: 900, pad: 64 } as const;
 /** Where the chart goes inside the card. */
-export const PLOT = { x: CARD.pad, y: 172, width: CARD.width - 2 * CARD.pad, height: 612 } as const;
-export const FOOTNOTE = 'A task = an average Artificial Analysis Intelligence Index question · Data: Artificial Analysis';
+export const PLOT = { x: CARD.pad, y: 104, width: CARD.width - 2 * CARD.pad, height: 736 } as const;
 export const ADDRESS = 'russellday.dev/usage';
+export const SOURCE = `Data from Artificial Analysis · ${ADDRESS}`;
 
 export type ChartKind = 'bars' | 'dots';
 
@@ -94,36 +95,57 @@ export function warmFonts() {
 }
 
 export interface CardText {
-  title: string;
-  subtitle: string;
-  /** A small axis label above the chart (the dots chart's y axis). */
-  yLabel?: string;
+  /** The y axis label, top left, as on the page. */
+  yLabel: string;
+  /** The plans, top right, each with its company's colour (a CSS custom property name such as `--openai`). */
+  legend: { label: string; color: string }[];
 }
 
-/** The card as SVG markup, with `chart` (already styled inline) scaled into the plot area. */
-export function cardSvg(chart: SVGSVGElement, text: CardText, colors: { bg: string; ink: string; muted: string; line: string }, fonts: string) {
+/** Font sizes on the card, about the page's sizes times the chart's scale. */
+const SIZE = { head: 22, legend: 19, dot: 6.5, gap: 8, between: 24, source: 15 } as const;
+
+/**
+ * Where each legend item starts so the row ends at `right`: a dot, a gap, the label, then the next item.
+ * `measure` gives a label's width in px at the legend size.
+ */
+export function legendLayout(labels: string[], right: number, measure: (s: string) => number): number[] {
+  const widths = labels.map((l) => 2 * SIZE.dot + SIZE.gap + measure(l));
+  const total = widths.reduce((a, b) => a + b, 0) + SIZE.between * Math.max(0, labels.length - 1);
+  const xs: number[] = [];
+  let x = right - total;
+  for (const w of widths) {
+    xs.push(x);
+    x += w + SIZE.between;
+  }
+  return xs;
+}
+
+/**
+ * The card as SVG markup, laid out like the chart on the page: the y axis label and the plans on top,
+ * `chart` (already styled inline) scaled into the plot area, and one small source line at the bottom.
+ */
+export function cardSvg(chart: SVGSVGElement, text: CardText, colors: { bg: string; ink: string; muted: string; line: string },
+  fonts: string, legendColors: string[] = [], measure: (s: string) => number = (s) => s.length * SIZE.legend * 0.55) {
   const w = Number(chart.getAttribute('width'));
   const h = Number(chart.getAttribute('height'));
-  const top = text.yLabel ? PLOT.y + 34 : PLOT.y;
-  const fit = fitChart(w, h, { ...PLOT, y: top, height: PLOT.height - (top - PLOT.y) });
+  const fit = fitChart(w, h);
   chart.setAttribute('x', String(fit.x));
   chart.setAttribute('y', String(fit.y));
   chart.setAttribute('width', String(w * fit.scale));
   chart.setAttribute('height', String(h * fit.scale));
   chart.removeAttribute('style');
   const head = "font-family:'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif";
-  const body = "font-family:Literata, Georgia, serif";
-  const footY = CARD.height - 54;
+  const rowY = PLOT.y - 40;
+  const xs = legendLayout(text.legend.map((l) => l.label), fit.x + w * fit.scale, measure);
+  const legend = text.legend.map((l, k) => `<circle cx="${xs[k] + SIZE.dot}" cy="${rowY - 7}" r="${SIZE.dot}" fill="${legendColors[k] ?? colors.muted}"/>
+<text x="${xs[k] + 2 * SIZE.dot + SIZE.gap}" y="${rowY}" fill="${colors.muted}" style="${head};font-size:${SIZE.legend}px;font-weight:500">${escapeXml(l.label)}</text>`).join('\n');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.width}" height="${CARD.height}" viewBox="0 0 ${CARD.width} ${CARD.height}">
 <style>${fonts}</style>
 <rect width="100%" height="100%" fill="${colors.bg}"/>
-<text x="${CARD.pad}" y="${CARD.pad + 38}" fill="${colors.ink}" style="${head};font-size:46px;font-weight:600;letter-spacing:-0.02em">${escapeXml(text.title)}</text>
-<text x="${CARD.pad}" y="${CARD.pad + 84}" fill="${colors.muted}" style="${body};font-size:24px">${escapeXml(text.subtitle)}</text>
-${text.yLabel ? `<text x="${fit.x}" y="${PLOT.y + 14}" fill="${colors.muted}" style="${head};font-size:18px;font-weight:500">${escapeXml(text.yLabel)}</text>` : ''}
+<text x="${fit.x}" y="${rowY}" fill="${colors.ink}" style="${head};font-size:${SIZE.head}px;font-weight:600">${escapeXml(text.yLabel)}</text>
+${legend}
 ${new XMLSerializer().serializeToString(chart)}
-<line x1="${CARD.pad}" x2="${CARD.width - CARD.pad}" y1="${footY - 38}" y2="${footY - 38}" stroke="${colors.line}" stroke-width="1"/>
-<text x="${CARD.pad}" y="${footY}" fill="${colors.muted}" style="${head};font-size:22px;font-weight:500">${escapeXml(FOOTNOTE)}</text>
-<text x="${CARD.width - CARD.pad}" y="${footY}" text-anchor="end" fill="${colors.ink}" style="${head};font-size:24px;font-weight:600">${ADDRESS}</text>
+<text x="${CARD.width - CARD.pad}" y="${CARD.height - 30}" text-anchor="end" fill="${colors.muted}" style="${head};font-size:${SIZE.source}px;font-weight:500">${escapeXml(SOURCE)}</text>
 </svg>`;
 }
 
@@ -132,7 +154,15 @@ export async function chartPng(svg: SVGSVGElement, text: CardText): Promise<Blob
   const root = getComputedStyle(document.documentElement);
   const color = (name: string) => root.getPropertyValue(name).trim();
   const colors = { bg: color('--bg') || '#fff', ink: color('--ink') || '#111', muted: color('--muted') || '#555', line: color('--line') || '#ddd' };
-  const markup = cardSvg(inlineStyles(svg), text, colors, await embeddedFonts());
+  const fonts = await embeddedFonts();
+  // The page has the same fonts loaded, so a canvas measures the legend labels as the card will draw them.
+  const ctx = document.createElement('canvas').getContext('2d');
+  const measure = ctx ? (s: string) => {
+    ctx.font = `500 ${SIZE.legend}px 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif`;
+    return ctx.measureText(s).width;
+  } : undefined;
+  const legendColors = text.legend.map((l) => color(l.color) || colors.muted);
+  const markup = cardSvg(inlineStyles(svg), text, colors, fonts, legendColors, measure);
   const url = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
   try {
     const img = new Image();

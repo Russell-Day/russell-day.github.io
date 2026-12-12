@@ -205,12 +205,16 @@ test('paretoFront keeps the points nothing beats on both tasks and score, most t
   // Two models crossing: each owns one end of the front.
   assert.deepEqual(ids(paretoFront([mk('a', [['low', 1000, 20], ['high', 100, 30]]), mk('b', [['low', 500, 25], ['high', 50, 50]])])),
     ['a:low', 'b:low', 'a:high', 'b:high']);
-  // Ties: same tasks keeps only the higher score; same score keeps only the one with more tasks.
-  assert.deepEqual(ids(paretoFront([mk('a', [['low', 100, 30]]), mk('b', [['low', 100, 35]]), mk('c', [['low', 60, 35]])])), ['b:low']);
-  // Identical points both stay on the front, in either order; identical points beaten by a third both drop.
+  // Same tasks keeps only the higher score.
+  assert.deepEqual(ids(paretoFront([mk('a', [['low', 100, 30]]), mk('b', [['low', 100, 35]])])), ['b:low']);
+  // Whole-number scores: a tie on score stays on the front even with fewer tasks (Fable at 62 next to Astra at 62).
+  assert.deepEqual(ids(paretoFront([mk('astra', [['xhigh', 300, 62]]), mk('fable', [['high', 80, 62], ['xhigh', 40, 62]])])),
+    ['astra:xhigh', 'fable:high', 'fable:xhigh']);
+  // Identical points both stay on the front, in either order.
   assert.deepEqual(ids(paretoFront([mk('a', [['low', 100, 30]]), mk('b', [['high', 100, 30]])])), ['a:low', 'b:high']);
   assert.deepEqual(ids(paretoFront([mk('b', [['high', 100, 30]]), mk('a', [['low', 100, 30]])])), ['b:high', 'a:low']);
-  assert.deepEqual(ids(paretoFront([mk('a', [['low', 90, 30]]), mk('b', [['low', 90, 30]]), mk('c', [['low', 100, 30]])])), ['c:low']);
+  // A lower score with fewer tasks is still beaten.
+  assert.deepEqual(ids(paretoFront([mk('a', [['low', 100, 30]]), mk('b', [['low', 90, 29]])])), ['a:low']);
   // Points with no tasks and an empty chart give nothing.
   assert.deepEqual(paretoFront([mk('a', [['low', 0, 90]])]), []);
   assert.deepEqual(paretoFront([]), []);
@@ -221,7 +225,7 @@ test('paretoFront on the real $100 weekly view runs from the most tasks up to th
   const front = paretoFront(series);
   assert.ok(front.length >= 2);
   for (let i = 1; i < front.length; i++) {
-    assert.ok(front[i].tasks < front[i - 1].tasks && front[i].score > front[i - 1].score);
+    assert.ok(front[i].tasks <= front[i - 1].tasks && front[i].score >= front[i - 1].score);
   }
   const pts = series.flatMap((s) => s.points);
   assert.equal(front.at(-1).score, Math.max(...pts.map((p) => p.score)));
